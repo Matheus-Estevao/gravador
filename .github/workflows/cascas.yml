@@ -38,3 +38,43 @@ jobs:
           git -c user.name=github-actions -c user.email=actions@github.com add .
           git -c user.name=github-actions -c user.email=actions@github.com commit -qm "Cascas build $N"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" cascas
+      - uses: actions/upload-artifact@v4
+        with: { name: ar-teste, path: cascas/app/build/outputs/apk/ar/release/app-ar-release-unsigned.apk }
+
+  prova:
+    needs: apk
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: ar-teste, path: s }
+      - name: Liberar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Assinar com chave de teste
+        run: |
+          keytool -genkeypair -keystore t.jks -alias t -keyalg RSA -keysize 2048 -validity 30 -storepass testes -keypass testes -dname CN=teste
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          $BT/zipalign -f 4 s/app-ar-release-unsigned.apk a.apk
+          $BT/apksigner sign --ks t.jks --ks-pass pass:testes --out teste.apk a.apk
+      - name: Emulador Android 15 e print
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_7
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: |
+            adb install -r teste.apk
+            adb shell am start -n br.mev.casca.ar/br.mev.casca.Principal
+            sleep 12
+            adb exec-out screencap -p > prova-ar.png
+      - name: Publicar print no branch cascas-prova
+        run: |
+          mkdir p && cp prova-ar.png p/ && cd p
+          git init -q -b cascas-prova
+          git -c user.name=github-actions -c user.email=actions@github.com add .
+          git -c user.name=github-actions -c user.email=actions@github.com commit -qm "prova ${{ github.run_number }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" cascas-prova
