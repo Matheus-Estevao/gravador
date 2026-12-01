@@ -23,6 +23,25 @@ jobs:
           ./gradlew --no-daemon testReleaseUnitTest assembleRelease
           mkdir -p ../saida
           cp app/build/outputs/apk/release/app-release-unsigned.apk ../saida/Gravador-sem-assinatura.apk
+      - name: Assinar com a chave oficial e publicar no branch atualizacao
+        env:
+          KS_B64: ${{ secrets.GRAVADOR_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.GRAVADOR_KEYSTORE_PASSWORD }}
+          N: ${{ github.run_number }}
+        run: |
+          if [ -z "$KS_B64" ]; then echo "Sem segredo GRAVADOR_KEYSTORE_B64: pulando assinatura"; exit 0; fi
+          echo "$KS_B64" | base64 -d > $RUNNER_TEMP/g.jks
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          $BT/zipalign -f 4 saida/Gravador-sem-assinatura.apk $RUNNER_TEMP/a.apk
+          $BT/apksigner sign --ks $RUNNER_TEMP/g.jks --ks-key-alias gravador --ks-pass env:KS_PASS --key-pass env:KS_PASS --out saida/Gravador.apk $RUNNER_TEMP/a.apk
+          $BT/apksigner verify saida/Gravador.apk
+          rm -f $RUNNER_TEMP/g.jks
+          mkdir $RUNNER_TEMP/at && cd $RUNNER_TEMP/at
+          git init -q -b atualizacao
+          cp $GITHUB_WORKSPACE/saida/Gravador.apk . && echo "$N" > versao.txt
+          git -c user.name=github-actions -c user.email=actions@github.com add . 
+          git -c user.name=github-actions -c user.email=actions@github.com commit -qm "Gravador build $N"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" atualizacao
       - uses: actions/upload-artifact@v4
         with: { name: apk, path: saida/Gravador-sem-assinatura.apk }
 
