@@ -2,6 +2,7 @@ package br.mev.casca
 
 import android.app.Activity
 import android.os.Bundle
+import android.view.WindowInsets
 import android.webkit.PermissionRequest
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -28,6 +29,12 @@ class Principal : Activity() {
         }
         web.webChromeClient = object : WebChromeClient() {
             override fun onPermissionRequest(p: PermissionRequest) = p.grant(p.resources)
+        }
+        // Android 15 desenha por baixo da barra de status: empurra a página pra área segura.
+        web.setOnApplyWindowInsetsListener { v, ins ->
+            val b = ins.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout() or WindowInsets.Type.ime())
+            v.setPadding(b.left, b.top, b.right, b.bottom)
+            WindowInsets.CONSUMED
         }
         setContentView(web)
         if (estado != null) web.restoreState(estado) else web.loadUrl(getString(R.string.url))
