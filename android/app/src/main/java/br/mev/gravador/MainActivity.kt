@@ -91,6 +91,13 @@ fun App(inicial: Tela, abrirCompartilhar: Boolean, demoPos: Int = -1) {
     val ctx = LocalContext.current
     val tocador = remember { Tocador(ctx) }
     DisposableEffect(Unit) { onDispose { tocador.soltar() } }
+    // notificação "Transcrevendo" (Android 13+ pede permissão)
+    val pedirAviso = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    LaunchedEffect(Unit) {
+        if (android.os.Build.VERSION.SDK_INT >= 33 && !Prefs.demo &&
+            ctx.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED)
+            pedirAviso.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+    }
     LaunchedEffect(Unit) { if (demoPos >= 0) { kotlinx.coroutines.delay(1200); tocador.irPara(demoPos.toDouble()) } }
     var pilha by remember { mutableStateOf(if (inicial == Tela.Lista) listOf<Tela>(Tela.Lista) else listOf(Tela.Lista, inicial)) }
     val tela = pilha.last()
