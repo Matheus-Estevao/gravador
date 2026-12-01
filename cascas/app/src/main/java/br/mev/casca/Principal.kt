@@ -3,6 +3,7 @@ package br.mev.casca
 import android.app.Activity
 import android.os.Bundle
 import android.view.WindowInsets
+import android.widget.FrameLayout
 import android.webkit.PermissionRequest
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -30,13 +31,18 @@ class Principal : Activity() {
         web.webChromeClient = object : WebChromeClient() {
             override fun onPermissionRequest(p: PermissionRequest) = p.grant(p.resources)
         }
-        // Android 15 desenha por baixo da barra de status: empurra a página pra área segura.
-        web.setOnApplyWindowInsetsListener { v, ins ->
+        // A página fica dentro de uma moldura que respeita a barra de status e a de navegação.
+        val moldura = FrameLayout(this)
+        moldura.setBackgroundColor(0xFF0D121B.toInt())
+        moldura.fitsSystemWindows = false
+        moldura.setOnApplyWindowInsetsListener { v, ins ->
             val b = ins.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout() or WindowInsets.Type.ime())
             v.setPadding(b.left, b.top, b.right, b.bottom)
             WindowInsets.CONSUMED
         }
-        setContentView(web)
+        moldura.addView(web, FrameLayout.LayoutParams(-1, -1))
+        setContentView(moldura)
+        moldura.requestApplyInsets()
         if (estado != null) web.restoreState(estado) else web.loadUrl(getString(R.string.url))
     }
 
