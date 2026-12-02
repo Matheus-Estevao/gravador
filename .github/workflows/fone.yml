@@ -70,9 +70,13 @@ jobs:
             sleep 10
             adb exec-out screencap -p > prova-fone.png
             adb shell dumpsys appwidget | grep -A3 br.mev.fone > widget.txt || true
+            adb shell am broadcast -n br.mev.fone/.Widget -a br.mev.fone.PREVIA
+            sleep 3
+            adb pull /sdcard/Android/data/br.mev.fone/files/previa-celular.png previa-celular.png || true
+            adb pull /sdcard/Android/data/br.mev.fone/files/previa-pc.png previa-pc.png || true
       - name: Publicar print no branch fone-prova
         run: |
-          mkdir p && cp prova-fone.png widget.txt p/ && cd p
+          mkdir p && cp prova-fone.png widget.txt p/ && (cp previa-*.png p/ || true) && cd p
           git init -q -b fone-prova
           git -c user.name=github-actions -c user.email=actions@github.com add .
           git -c user.name=github-actions -c user.email=actions@github.com commit -qm "prova ${{ github.run_number }}"

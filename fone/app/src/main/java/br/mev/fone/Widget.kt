@@ -61,6 +61,15 @@ class Widget : AppWidgetProvider() {
             "android.bluetooth.a2dp.profile.action.CONNECTION_STATE_CHANGED",
             "android.bluetooth.headset.profile.action.CONNECTION_STATE_CHANGED",
             "android.bluetooth.action.LE_AUDIO_CONNECTION_STATE_CHANGED" -> atualizar(ctx)
+            // Prévia para conferir o visual antes de entregar: grava PNGs em Android/data/br.mev.fone/files
+            "br.mev.fone.PREVIA" -> {
+                val dir = ctx.getExternalFilesDir(null) ?: return
+                for ((nome, cel) in listOf("previa-celular" to true, "previa-pc" to false)) {
+                    java.io.File(dir, "$nome.png").outputStream().use {
+                        Atalho.previa(ctx, cel).compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
+                    }
+                }
+            }
         }
     }
 

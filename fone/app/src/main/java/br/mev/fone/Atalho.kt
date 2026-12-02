@@ -16,7 +16,22 @@ import android.graphics.drawable.Icon
 object Atalho {
     const val ID = "fone"
 
-    private fun icone(ctx: Context, noCelular: Boolean): Icon {
+    private fun icone(ctx: Context, noCelular: Boolean): Icon = Icon.createWithAdaptiveBitmap(bitmap(ctx, noCelular))
+
+    /** Prévia: ícone do atalho com a máscara do sistema + selo do app no canto (como o launcher mostra). */
+    fun previa(ctx: Context, noCelular: Boolean, lado: Int = 512): Bitmap {
+        val fg = android.graphics.drawable.BitmapDrawable(ctx.resources, bitmap(ctx, noCelular))
+        val ai = android.graphics.drawable.AdaptiveIconDrawable(android.graphics.drawable.ColorDrawable(0), fg)
+        val out = Bitmap.createBitmap(lado, lado, Bitmap.Config.ARGB_8888)
+        val c = Canvas(out)
+        ai.setBounds(0, 0, lado, lado); ai.draw(c)
+        val selo = ctx.packageManager.getApplicationIcon(ctx.packageName)
+        val s = (lado * 0.40f).toInt()
+        selo.setBounds(lado - s, lado - s, lado, lado); selo.draw(c)
+        return out
+    }
+
+    private fun bitmap(ctx: Context, noCelular: Boolean): Bitmap {
         val t = 432   // 108 dp em 4x: ícone adaptativo (a área visível é o miolo de 72/108)
         val bmp = Bitmap.createBitmap(t, t, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
@@ -30,11 +45,11 @@ object Atalho {
         }
         c.drawRect(0f, 0f, t.toFloat(), t * 0.5f, brilho)
         val d = ctx.getDrawable(if (noCelular) R.drawable.ic_celular else R.drawable.ic_pc)!!
-        val lado = (t * 0.50f).toInt()
+        val lado = (t * 0.40f).toInt()   // ~60% da parte visível do ícone
         val x = (t - lado) / 2
         d.setBounds(x, x, x + lado, x + lado)
         d.draw(c)
-        return Icon.createWithAdaptiveBitmap(bmp)
+        return bmp
     }
 
     fun info(ctx: Context, noCelular: Boolean): ShortcutInfo =
