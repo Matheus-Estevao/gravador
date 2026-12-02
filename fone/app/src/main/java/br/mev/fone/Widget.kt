@@ -23,7 +23,7 @@ class Widget : AppWidgetProvider() {
         fun desenhar(ctx: Context, noCelular: Boolean, trocando: Boolean = false) {
             ultimo = noCelular
             val rv = RemoteViews(ctx.packageName, R.layout.widget)
-            rv.setImageViewResource(R.id.icone, if (noCelular) R.drawable.ic_celular else R.drawable.ic_pc)
+            rv.setImageViewResource(R.id.icone, if (noCelular) R.drawable.fone_celular else R.drawable.fone_pc)
             rv.setInt(R.id.icone, "setImageAlpha", if (trocando) 90 else 255)   // apagado = trocando
             rv.setContentDescription(R.id.raiz, if (noCelular) "Fone no celular" else "Fone no PC")
             val pi = PendingIntent.getForegroundService(
