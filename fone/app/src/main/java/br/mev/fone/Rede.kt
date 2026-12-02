@@ -12,12 +12,13 @@ object Rede {
     @Suppress("DEPRECATION")
     fun emCasa(ctx: Context): Boolean {
         val cm = ctx.getSystemService(ConnectivityManager::class.java) ?: return false
-        return cm.allNetworks.any { n ->
+        // Na dúvida, "fora de casa": o lado seguro (nunca solta o fone do celular).
+        return try { cm.allNetworks.any { n ->
             val cap = cm.getNetworkCapabilities(n) ?: return@any false
             if (!cap.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) return@any false
             val lp = cm.getLinkProperties(n) ?: return@any false
             lp.routes.any { it.gateway?.hostAddress == GATEWAY_CASA } ||
                 lp.dhcpServerAddress?.hostAddress == GATEWAY_CASA
-        }
+        } } catch (_: Throwable) { false }
     }
 }
