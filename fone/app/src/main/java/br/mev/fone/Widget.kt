@@ -57,6 +57,7 @@ class Widget : AppWidgetProvider() {
     override fun onReceive(ctx: Context, i: Intent) {
         super.onReceive(ctx, i)
         when (i.action) {
+            Intent.ACTION_MY_PACKAGE_REPLACED,   // app atualizado: redesenha o atalho com o visual novo
             BluetoothDevice.ACTION_ACL_CONNECTED, BluetoothDevice.ACTION_ACL_DISCONNECTED,
             "android.bluetooth.a2dp.profile.action.CONNECTION_STATE_CHANGED",
             "android.bluetooth.headset.profile.action.CONNECTION_STATE_CHANGED",
