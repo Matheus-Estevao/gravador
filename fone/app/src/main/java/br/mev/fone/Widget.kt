@@ -11,42 +11,35 @@ import android.widget.RemoteViews
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
-import java.util.concurrent.atomic.AtomicBoolean
 
-// Ícone 1x1 (tamanho de app) na tela inicial: mostra onde está o Buds4 Pro e, no toque, pede ao PC para trocar
-// (PC <-> celular). Quem conecta/desconecta de verdade é o PC (fone.exe + adb no S25).
+// Ícone 1x1 (tamanho de app) na tela inicial. Só dois desenhos:
+// celular = Buds4 Pro conectado no S25; PC = não está no S25 (está no PC ou solto).
+// O estado vem do Bluetooth do próprio celular. O toque pede a troca ao PC (serviço Troca).
 class Widget : AppWidgetProvider() {
     companion object {
-        const val TROCAR = "br.mev.fone.TROCAR"
         const val BASE = "https://servidor.tail3d095b.ts.net:8470/pc/"
-        private val ocupado = AtomicBoolean(false)
+        @Volatile var ultimo = false   // último estado desenhado (true = celular)
 
-        fun desenhar(ctx: Context, onde: String) {
-            val (txt, ic) = when (onde) {
-                "celular" -> "Celular" to R.drawable.ic_celular
-                "pc" -> "PC" to R.drawable.ic_pc
-                "trocando" -> "Trocando…" to R.drawable.ic_trocando
-                "nenhum" -> "Livre" to R.drawable.ic_livre
-                else -> "Sem PC" to R.drawable.ic_livre
-            }
+        fun desenhar(ctx: Context, noCelular: Boolean, trocando: Boolean = false) {
+            ultimo = noCelular
             val rv = RemoteViews(ctx.packageName, R.layout.widget)
-            rv.setImageViewResource(R.id.icone, ic)
-            rv.setContentDescription(R.id.raiz, "Fone: $txt")
-            rv.setInt(R.id.icone, "setImageAlpha", if (onde == "erro") 110 else 255)
-            val pi = PendingIntent.getBroadcast(
-                ctx, 0, Intent(ctx, Widget::class.java).setAction(TROCAR),
+            rv.setImageViewResource(R.id.icone, if (noCelular) R.drawable.ic_celular else R.drawable.ic_pc)
+            rv.setInt(R.id.icone, "setImageAlpha", if (trocando) 90 else 255)   // apagado = trocando
+            rv.setContentDescription(R.id.raiz, if (noCelular) "Fone no celular" else "Fone no PC")
+            val pi = PendingIntent.getForegroundService(
+                ctx, 0, Intent(ctx, Troca::class.java),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
             )
             rv.setOnClickPendingIntent(R.id.raiz, pi)
             AppWidgetManager.getInstance(ctx).updateAppWidget(ComponentName(ctx, Widget::class.java), rv)
         }
 
-        /** POST na ação do App PC; devolve o campo "onde" ("celular" | "pc" | "nenhum" | "trocando"). */
+        /** POST na ação do App PC; devolve o campo "onde". */
         fun pedir(acao: String, tempo: Int): String {
             val c = URL(BASE + acao).openConnection() as HttpURLConnection
             try {
                 c.requestMethod = "POST"
-                c.connectTimeout = 6000
+                c.connectTimeout = 8000
                 c.readTimeout = tempo
                 c.doOutput = true
                 c.outputStream.use { }
@@ -63,33 +56,21 @@ class Widget : AppWidgetProvider() {
     override fun onReceive(ctx: Context, i: Intent) {
         super.onReceive(ctx, i)
         when (i.action) {
-            TROCAR -> {
-                if (!ocupado.compareAndSet(false, true)) return
-                desenhar(ctx, "trocando")
-                fundo {
-                    try {
-                        desenhar(ctx, runCatching { pedir("buds_trocar", 55000) }.getOrDefault("erro"))
-                    } finally {
-                        ocupado.set(false)
-                    }
-                }
-            }
-            BluetoothDevice.ACTION_ACL_CONNECTED, BluetoothDevice.ACTION_ACL_DISCONNECTED -> atualizar(ctx)
+            BluetoothDevice.ACTION_ACL_CONNECTED, BluetoothDevice.ACTION_ACL_DISCONNECTED,
+            "android.bluetooth.a2dp.profile.action.CONNECTION_STATE_CHANGED",
+            "android.bluetooth.headset.profile.action.CONNECTION_STATE_CHANGED",
+            "android.bluetooth.action.LE_AUDIO_CONNECTION_STATE_CHANGED" -> atualizar(ctx)
         }
     }
 
     private fun atualizar(ctx: Context) {
-        if (ocupado.get()) return
-        fundo {
-            val onde = runCatching { pedir("buds_status", 15000) }.getOrDefault("erro")
-            if (!ocupado.get()) desenhar(ctx, onde)
-        }
-    }
-
-    private fun fundo(bloco: () -> Unit) {
+        if (Troca.ocupado.get()) return
         val p = goAsync()
         Thread {
-            try { bloco() } finally { p.finish() }
+            try {
+                Thread.sleep(600)   // deixa o Bluetooth assentar
+                if (!Troca.ocupado.get()) desenhar(ctx, Bt.noCelular(ctx))
+            } finally { p.finish() }
         }.start()
     }
 }
