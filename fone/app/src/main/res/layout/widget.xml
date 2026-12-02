@@ -4,14 +4,15 @@
     android:layout_height="match_parent">
     <FrameLayout
         android:id="@+id/raiz"
-        android:layout_width="58dp"
-        android:layout_height="58dp"
+        android:layout_width="72dp"
+        android:layout_height="72dp"
         android:layout_gravity="center"
+        android:layout_marginBottom="20dp"
         android:background="@drawable/pilula">
         <ImageView
             android:id="@+id/icone"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:layout_gravity="center"
             android:contentDescription="@string/nome"
             android:src="@drawable/ic_pc" />
