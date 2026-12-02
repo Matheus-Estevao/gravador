@@ -35,6 +35,15 @@ class Widget : AppWidgetProvider() {
             if (!trocando) Atalho.atualizar(ctx, noCelular)   // o atalho da tela inicial acompanha
         }
 
+        fun pedirJson(acao: String, tempo: Int): JSONObject {
+            val c = URL(BASE + acao).openConnection() as HttpURLConnection
+            try {
+                c.requestMethod = "POST"; c.connectTimeout = 8000; c.readTimeout = tempo; c.doOutput = true
+                c.outputStream.use { }
+                return JSONObject(c.inputStream.bufferedReader().use { it.readText() })
+            } finally { c.disconnect() }
+        }
+
         /** POST na ação do App PC; devolve o campo "onde". */
         fun pedir(acao: String, tempo: Int): String {
             val c = URL(BASE + acao).openConnection() as HttpURLConnection
@@ -63,6 +72,19 @@ class Widget : AppWidgetProvider() {
             "android.bluetooth.headset.profile.action.CONNECTION_STATE_CHANGED",
             "android.bluetooth.action.LE_AUDIO_CONNECTION_STATE_CHANGED" -> atualizar(ctx)
             // Prévia para conferir o visual antes de entregar: grava PNGs em Android/data/br.mev.fone/files
+            // Teste sem mexer no fone: grava em files/teste.txt o que o toque faria (casa e fora de casa)
+            "br.mev.fone.TESTE" -> {
+                val dir = ctx.getExternalFilesDir(null) ?: return
+                val p = goAsync()
+                Thread {
+                    try {
+                        val txt = "em casa agora: ${Rede.emCasa(ctx)}\nfone no celular: ${Bt.noCelular(ctx)}\n" +
+                            "toque fora de casa -> ${Troca.decidir(ctx, foraForcado = true, soSimular = true)}\n" +
+                            "toque como está -> ${Troca.decidir(ctx, soSimular = true)}\n"
+                        java.io.File(dir, "teste.txt").writeText(txt)
+                    } finally { p.finish() }
+                }.start()
+            }
             "br.mev.fone.PREVIA" -> {
                 val dir = ctx.getExternalFilesDir(null) ?: return
                 for ((nome, cel) in listOf("previa-celular" to true, "previa-pc" to false)) {
