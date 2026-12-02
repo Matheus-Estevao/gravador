@@ -13,7 +13,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.util.concurrent.atomic.AtomicBoolean
 
-// Pílula na tela inicial: mostra onde está o Buds4 Pro e, no toque, pede ao PC para trocar
+// Ícone 1x1 (tamanho de app) na tela inicial: mostra onde está o Buds4 Pro e, no toque, pede ao PC para trocar
 // (PC <-> celular). Quem conecta/desconecta de verdade é o PC (fone.exe + adb no S25).
 class Widget : AppWidgetProvider() {
     companion object {
@@ -30,8 +30,9 @@ class Widget : AppWidgetProvider() {
                 else -> "Sem PC" to R.drawable.ic_livre
             }
             val rv = RemoteViews(ctx.packageName, R.layout.widget)
-            rv.setTextViewText(R.id.texto, txt)
             rv.setImageViewResource(R.id.icone, ic)
+            rv.setContentDescription(R.id.raiz, "Fone: $txt")
+            rv.setInt(R.id.icone, "setImageAlpha", if (onde == "erro") 110 else 255)
             val pi = PendingIntent.getBroadcast(
                 ctx, 0, Intent(ctx, Widget::class.java).setAction(TROCAR),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
