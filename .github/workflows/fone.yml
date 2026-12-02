@@ -1,0 +1,79 @@
+name: Fone (widget do Buds)
+on:
+  push:
+    branches: [main]
+    paths: ['fone/**', '.github/workflows/fone.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Compilar
+        working-directory: fone
+        env: { BUILD_NUM: '${{ github.run_number }}' }
+        run: chmod +x gradlew && ./gradlew --no-daemon assembleRelease
+      - name: Assinar e publicar no branch fone
+        env:
+          KS_B64: ${{ secrets.GRAVADOR_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.GRAVADOR_KEYSTORE_PASSWORD }}
+          N: ${{ github.run_number }}
+        run: |
+          echo "$KS_B64" | base64 -d > $RUNNER_TEMP/g.jks
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          mkdir -p $RUNNER_TEMP/out
+          $BT/zipalign -f 4 fone/app/build/outputs/apk/release/app-release-unsigned.apk $RUNNER_TEMP/a.apk
+          $BT/apksigner sign --ks $RUNNER_TEMP/g.jks --ks-key-alias gravador --ks-pass env:KS_PASS --key-pass env:KS_PASS --out $RUNNER_TEMP/out/fone.apk $RUNNER_TEMP/a.apk
+          $BT/apksigner verify $RUNNER_TEMP/out/fone.apk
+          rm -f $RUNNER_TEMP/g.jks
+          cd $RUNNER_TEMP/out && echo "$N" > versao.txt
+          git init -q -b fone
+          git -c user.name=github-actions -c user.email=actions@github.com add .
+          git -c user.name=github-actions -c user.email=actions@github.com commit -qm "Fone build $N"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" fone
+      - uses: actions/upload-artifact@v4
+        with: { name: fone-teste, path: fone/app/build/outputs/apk/release/app-release-unsigned.apk }
+
+  prova:
+    needs: apk
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: fone-teste, path: s }
+      - name: Liberar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Assinar com chave de teste
+        run: |
+          keytool -genkeypair -keystore t.jks -alias t -keyalg RSA -keysize 2048 -validity 30 -storepass testes -keypass testes -dname CN=teste
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          $BT/zipalign -f 4 s/app-release-unsigned.apk a.apk
+          $BT/apksigner sign --ks t.jks --ks-pass pass:testes --out teste.apk a.apk
+      - name: Emulador Android 15 e print do pedido de widget
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_7
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: |
+            adb install -r teste.apk
+            adb shell am start -n br.mev.fone/br.mev.fone.Principal
+            sleep 10
+            adb exec-out screencap -p > prova-fone.png
+            adb shell dumpsys appwidget | grep -A3 br.mev.fone > widget.txt || true
+      - name: Publicar print no branch fone-prova
+        run: |
+          mkdir p && cp prova-fone.png widget.txt p/ && cd p
+          git init -q -b fone-prova
+          git -c user.name=github-actions -c user.email=actions@github.com add .
+          git -c user.name=github-actions -c user.email=actions@github.com commit -qm "prova ${{ github.run_number }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" fone-prova
