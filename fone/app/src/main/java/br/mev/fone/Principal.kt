@@ -1,18 +1,16 @@
 package br.mev.fone
 
 import android.app.Activity
-import android.appwidget.AppWidgetManager
-import android.content.ComponentName
 import android.os.Bundle
 
-// Abrir o app só pede para pôr a pílula na tela inicial (um toque em "Adicionar").
+// Abrir o app pede para fixar o atalho "Fone" na tela inicial (um toque em "Adicionar").
+// O atalho tem o tamanho e o formato exatos dos ícones de app.
 class Principal : Activity() {
     override fun onCreate(estado: Bundle?) {
         super.onCreate(estado)
-        val m = getSystemService(AppWidgetManager::class.java)
-        if (m.isRequestPinAppWidgetSupported) {
-            m.requestPinAppWidget(ComponentName(this, Widget::class.java), null, null)
-        }
-        finish()
+        Thread {
+            val noCel = Bt.noCelular(this)
+            runOnUiThread { Atalho.fixar(this, noCel); finish() }
+        }.start()
     }
 }

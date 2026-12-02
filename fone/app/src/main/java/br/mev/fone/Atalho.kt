@@ -1,0 +1,58 @@
+package br.mev.fone
+
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ShortcutInfo
+import android.content.pm.ShortcutManager
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.LinearGradient
+import android.graphics.Paint
+import android.graphics.Shader
+import android.graphics.drawable.Icon
+
+// Atalho fixado na tela inicial: fica com o tamanho e o formato exatos de um ícone de app
+// (a Samsung aplica a mesma máscara dos outros apps). O desenho troca entre celular e PC.
+object Atalho {
+    const val ID = "fone"
+
+    private fun icone(ctx: Context, noCelular: Boolean): Icon {
+        val t = 432   // 108 dp em 4x: ícone adaptativo (a área visível é o miolo de 72/108)
+        val bmp = Bitmap.createBitmap(t, t, Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp)
+        val fundo = Paint().apply {
+            shader = LinearGradient(0f, 0f, t.toFloat(), t.toFloat(),
+                intArrayOf(0xFF26324A.toInt(), 0xFF172031.toInt(), 0xFF0B1018.toInt()), null, Shader.TileMode.CLAMP)
+        }
+        c.drawRect(0f, 0f, t.toFloat(), t.toFloat(), fundo)
+        val brilho = Paint().apply {
+            shader = LinearGradient(0f, t * 0.17f, 0f, t * 0.5f, 0x1FFFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP)
+        }
+        c.drawRect(0f, 0f, t.toFloat(), t * 0.5f, brilho)
+        val d = ctx.getDrawable(if (noCelular) R.drawable.ic_celular else R.drawable.ic_pc)!!
+        val lado = (t * 0.50f).toInt()
+        val x = (t - lado) / 2
+        d.setBounds(x, x, x + lado, x + lado)
+        d.draw(c)
+        return Icon.createWithAdaptiveBitmap(bmp)
+    }
+
+    fun info(ctx: Context, noCelular: Boolean): ShortcutInfo =
+        ShortcutInfo.Builder(ctx, ID)
+            .setShortLabel("Fone")
+            .setLongLabel(if (noCelular) "Fone no celular" else "Fone no PC")
+            .setIcon(icone(ctx, noCelular))
+            .setIntent(Intent(ctx, Tocar::class.java).setAction(Intent.ACTION_VIEW))
+            .build()
+
+    fun atualizar(ctx: Context, noCelular: Boolean) {
+        try {
+            ctx.getSystemService(ShortcutManager::class.java)?.updateShortcuts(listOf(info(ctx, noCelular)))
+        } catch (_: Throwable) { }
+    }
+
+    fun fixar(ctx: Context, noCelular: Boolean) {
+        val sm = ctx.getSystemService(ShortcutManager::class.java) ?: return
+        if (sm.isRequestPinShortcutSupported) sm.requestPinShortcut(info(ctx, noCelular), null)
+    }
+}

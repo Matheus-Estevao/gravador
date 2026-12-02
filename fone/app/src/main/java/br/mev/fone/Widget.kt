@@ -32,6 +32,7 @@ class Widget : AppWidgetProvider() {
             )
             rv.setOnClickPendingIntent(R.id.raiz, pi)
             AppWidgetManager.getInstance(ctx).updateAppWidget(ComponentName(ctx, Widget::class.java), rv)
+            if (!trocando) Atalho.atualizar(ctx, noCelular)   // o atalho da tela inicial acompanha
         }
 
         /** POST na ação do App PC; devolve o campo "onde". */
