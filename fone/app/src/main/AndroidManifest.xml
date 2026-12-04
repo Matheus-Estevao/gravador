@@ -14,7 +14,7 @@
             </intent-filter>
         </activity>
         <activity android:name="br.mev.fone.Tocar" android:exported="true"
-            android:theme="@android:style/Theme.Translucent.NoTitleBar" android:excludeFromRecents="true"
+            android:theme="@style/Faixa" android:excludeFromRecents="true"
             android:noHistory="true" android:taskAffinity="" android:launchMode="singleInstance">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />

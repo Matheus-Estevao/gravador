@@ -34,7 +34,7 @@ class Tocar : Activity() {
             setLayout(WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT)
             addFlags(WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL)   // toques fora da faixa vão pra tela de baixo
             clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
-            attributes = attributes.apply { y = dp(120f) }
+            attributes = attributes.apply { y = dp(190f) }
         }
         val faixa = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
