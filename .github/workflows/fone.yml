@@ -74,9 +74,15 @@ jobs:
             sleep 3
             adb pull /sdcard/Android/data/br.mev.fone/files/previa-celular.png previa-celular.png || true
             adb pull /sdcard/Android/data/br.mev.fone/files/previa-pc.png previa-pc.png || true
+            adb pull /sdcard/Android/data/br.mev.fone/files/previa-trocando.png previa-trocando.png || true
+            for e in trocando ok falha; do
+              adb shell input keyevent 3; sleep 2
+              adb shell am start -n br.mev.fone/.Tocar --es demo $e; sleep 3
+              adb exec-out screencap -p > faixa-$e.png
+            done
       - name: Publicar print no branch fone-prova
         run: |
-          mkdir p && cp prova-fone.png widget.txt p/ && (cp previa-*.png p/ || true) && cd p
+          mkdir p && cp prova-fone.png widget.txt p/ && (cp previa-*.png faixa-*.png p/ || true) && cd p
           git init -q -b fone-prova
           git -c user.name=github-actions -c user.email=actions@github.com add .
           git -c user.name=github-actions -c user.email=actions@github.com commit -qm "prova ${{ github.run_number }}"

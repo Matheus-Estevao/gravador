@@ -12,15 +12,18 @@ import android.graphics.Shader
 import android.graphics.drawable.Icon
 
 // Atalho fixado na tela inicial: fica com o tamanho e o formato exatos de um ícone de app
-// (a Samsung aplica a mesma máscara dos outros apps). O desenho troca entre celular e PC.
+// (a Samsung aplica a mesma máscara dos outros apps). Desenho: celular, PC ou "trocando".
 object Atalho {
     const val ID = "fone"
+    const val CELULAR = "celular"; const val PC = "pc"; const val TROCANDO = "trocando"
 
-    private fun icone(ctx: Context, noCelular: Boolean): Icon = Icon.createWithAdaptiveBitmap(bitmap(ctx, noCelular))
+    fun estadoDe(noCelular: Boolean) = if (noCelular) CELULAR else PC
+
+    private fun icone(ctx: Context, estado: String): Icon = Icon.createWithAdaptiveBitmap(bitmap(ctx, estado))
 
     /** Prévia: ícone do atalho com a máscara do sistema + selo do app no canto (como o launcher mostra). */
-    fun previa(ctx: Context, noCelular: Boolean, lado: Int = 512): Bitmap {
-        val fg = android.graphics.drawable.BitmapDrawable(ctx.resources, bitmap(ctx, noCelular))
+    fun previa(ctx: Context, estado: String, lado: Int = 512): Bitmap {
+        val fg = android.graphics.drawable.BitmapDrawable(ctx.resources, bitmap(ctx, estado))
         val ai = android.graphics.drawable.AdaptiveIconDrawable(android.graphics.drawable.ColorDrawable(0), fg)
         val out = Bitmap.createBitmap(lado, lado, Bitmap.Config.ARGB_8888)
         val c = Canvas(out)
@@ -31,7 +34,7 @@ object Atalho {
         return out
     }
 
-    private fun bitmap(ctx: Context, noCelular: Boolean): Bitmap {
+    private fun bitmap(ctx: Context, estado: String): Bitmap {
         val t = 432   // 108 dp em 4x: ícone adaptativo (a área visível é o miolo de 72/108)
         val bmp = Bitmap.createBitmap(t, t, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
@@ -44,7 +47,12 @@ object Atalho {
             shader = LinearGradient(0f, t * 0.17f, 0f, t * 0.5f, 0x1FFFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP)
         }
         c.drawRect(0f, 0f, t.toFloat(), t * 0.5f, brilho)
-        val d = ctx.getDrawable(if (noCelular) R.drawable.ic_celular else R.drawable.ic_pc)!!
+        val d = ctx.getDrawable(when (estado) {
+            CELULAR -> R.drawable.ic_celular
+            TROCANDO -> R.drawable.ic_trocando_sam
+            else -> R.drawable.ic_pc
+        })!!
+        if (estado == TROCANDO) d.alpha = 150   // mais apagado: em andamento
         val lado = (t * 0.40f).toInt()   // ~60% da parte visível do ícone
         val x = (t - lado) / 2
         d.setBounds(x, x, x + lado, x + lado)
@@ -52,22 +60,24 @@ object Atalho {
         return bmp
     }
 
-    fun info(ctx: Context, noCelular: Boolean): ShortcutInfo =
+    fun info(ctx: Context, estado: String): ShortcutInfo =
         ShortcutInfo.Builder(ctx, ID)
             .setShortLabel("Fone")
-            .setLongLabel(if (noCelular) "Fone no celular" else "Fone no PC")
-            .setIcon(icone(ctx, noCelular))
+            .setLongLabel(when (estado) { CELULAR -> "Fone no celular"; TROCANDO -> "Trocando o fone"; else -> "Fone no PC" })
+            .setIcon(icone(ctx, estado))
             .setIntent(Intent(ctx, Tocar::class.java).setAction(Intent.ACTION_VIEW))
             .build()
 
-    fun atualizar(ctx: Context, noCelular: Boolean) {
+    fun atualizar(ctx: Context, noCelular: Boolean) = atualizar(ctx, estadoDe(noCelular))
+
+    fun atualizar(ctx: Context, estado: String) {
         try {
-            ctx.getSystemService(ShortcutManager::class.java)?.updateShortcuts(listOf(info(ctx, noCelular)))
+            ctx.getSystemService(ShortcutManager::class.java)?.updateShortcuts(listOf(info(ctx, estado)))
         } catch (_: Throwable) { }
     }
 
     fun fixar(ctx: Context, noCelular: Boolean) {
         val sm = ctx.getSystemService(ShortcutManager::class.java) ?: return
-        if (sm.isRequestPinShortcutSupported) sm.requestPinShortcut(info(ctx, noCelular), null)
+        if (sm.isRequestPinShortcutSupported) sm.requestPinShortcut(info(ctx, estadoDe(noCelular)), null)
     }
 }

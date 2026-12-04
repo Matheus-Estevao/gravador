@@ -87,9 +87,9 @@ class Widget : AppWidgetProvider() {
             }
             "br.mev.fone.PREVIA" -> {
                 val dir = ctx.getExternalFilesDir(null) ?: return
-                for ((nome, cel) in listOf("previa-celular" to true, "previa-pc" to false)) {
+                for ((nome, est) in listOf("previa-celular" to Atalho.CELULAR, "previa-pc" to Atalho.PC, "previa-trocando" to Atalho.TROCANDO)) {
                     java.io.File(dir, "$nome.png").outputStream().use {
-                        Atalho.previa(ctx, cel).compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
+                        Atalho.previa(ctx, est).compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
                     }
                 }
             }
@@ -97,12 +97,12 @@ class Widget : AppWidgetProvider() {
     }
 
     private fun atualizar(ctx: Context) {
-        if (Troca.ocupado.get()) return
+        if (Troca.ocupado()) return
         val p = goAsync()
         Thread {
             try {
                 Thread.sleep(600)   // deixa o Bluetooth assentar
-                if (!Troca.ocupado.get()) desenhar(ctx, Bt.noCelular(ctx))
+                if (!Troca.ocupado()) desenhar(ctx, Bt.noCelular(ctx))
             } finally { p.finish() }
         }.start()
     }
