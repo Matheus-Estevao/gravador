@@ -1,0 +1,4 @@
+  [33] provider ProviderId{user:0, app:10209, cmp:ComponentInfo{br.mev.fone/br.mev.fone.Widget}}
+    min=(10241x10241)   minResize=(10241x10241) updatePeriodMillis=1800000 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f030000 initialKeyguardLayout=#0   zombie=false
+ 
+Widgets:
