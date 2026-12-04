@@ -75,11 +75,9 @@ jobs:
             adb pull /sdcard/Android/data/br.mev.fone/files/previa-celular.png previa-celular.png || true
             adb pull /sdcard/Android/data/br.mev.fone/files/previa-pc.png previa-pc.png || true
             adb pull /sdcard/Android/data/br.mev.fone/files/previa-trocando.png previa-trocando.png || true
-            for e in trocando ok falha; do
-              adb shell input keyevent 3; sleep 2
-              adb shell am start -n br.mev.fone/.Tocar --es demo $e; sleep 3
-              adb exec-out screencap -p > faixa-$e.png
-            done
+            adb shell input keyevent 3; sleep 2; adb shell am start -n br.mev.fone/.Tocar --es demo trocando; sleep 3; adb exec-out screencap -p > faixa-trocando.png
+            adb shell input keyevent 3; sleep 2; adb shell am start -n br.mev.fone/.Tocar --es demo ok; sleep 3; adb exec-out screencap -p > faixa-ok.png
+            adb shell input keyevent 3; sleep 2; adb shell am start -n br.mev.fone/.Tocar --es demo falha; sleep 3; adb exec-out screencap -p > faixa-falha.png
       - name: Publicar print no branch fone-prova
         run: |
           mkdir p && cp prova-fone.png widget.txt p/ && (cp previa-*.png faixa-*.png p/ || true) && cd p
