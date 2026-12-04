@@ -1,2 +1,2 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources><string name="nome">Câmera</string><string name="url">https://servidor.tail3d095b.ts.net:8460/</string></resources>
+<resources><string name="nome">Câmera</string><string name="url">https://servidor.tail3d095b.ts.net:8460/</string><bool name="pip">true</bool></resources>

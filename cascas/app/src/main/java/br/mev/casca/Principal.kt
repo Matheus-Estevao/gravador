@@ -1,7 +1,11 @@
 package br.mev.casca
 
 import android.app.Activity
+import android.app.PictureInPictureParams
+import android.content.res.Configuration
+import android.os.Build
 import android.os.Bundle
+import android.util.Rational
 import android.view.WindowInsets
 import android.widget.FrameLayout
 import android.webkit.PermissionRequest
@@ -11,8 +15,10 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 
 // Casca: abre o app web do PC (pela Tailscale) em tela cheia, com ícone próprio.
+// Câmera (R.bool.pip): ao sair do app vira janelinha flutuante só com o vídeo.
 class Principal : Activity() {
     private lateinit var web: WebView
+    private val temPip by lazy { resources.getBoolean(R.bool.pip) }
 
     override fun onCreate(estado: Bundle?) {
         super.onCreate(estado)
@@ -44,6 +50,25 @@ class Principal : Activity() {
         setContentView(moldura)
         moldura.requestApplyInsets()
         if (estado != null) web.restoreState(estado) else web.loadUrl(getString(R.string.url))
+        if (temPip) setPictureInPictureParams(paramsPip())
+    }
+
+    private fun paramsPip(): PictureInPictureParams {
+        val b = PictureInPictureParams.Builder().setAspectRatio(Rational(16, 9))
+        if (Build.VERSION.SDK_INT >= 31) b.setAutoEnterEnabled(true).setSeamlessResizeEnabled(false)
+        return b.build()
+    }
+
+    // Botão de início / gesto de sair: entra na janelinha (no Android 12+ o autoEnter já cuida do gesto).
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        if (temPip && !isInPictureInPictureMode) try { enterPictureInPictureMode(paramsPip()) } catch (_: Exception) {}
+    }
+
+    // Na janelinha a página mostra só o vídeo (classe "pip" no body).
+    override fun onPictureInPictureModeChanged(ligado: Boolean, cfg: Configuration) {
+        super.onPictureInPictureModeChanged(ligado, cfg)
+        web.evaluateJavascript("document.body.classList.toggle('pip', $ligado)", null)
     }
 
     override fun onSaveInstanceState(s: Bundle) { super.onSaveInstanceState(s); web.saveState(s) }

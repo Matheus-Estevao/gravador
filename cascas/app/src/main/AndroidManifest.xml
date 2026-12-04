@@ -3,7 +3,9 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <application android:label="@string/nome" android:icon="@mipmap/ic_launcher" android:theme="@style/Casca">
         <activity android:name="br.mev.casca.Principal" android:exported="true"
-            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode"
+            android:supportsPictureInPicture="true"
+            android:resizeableActivity="true"
             android:launchMode="singleTask">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
