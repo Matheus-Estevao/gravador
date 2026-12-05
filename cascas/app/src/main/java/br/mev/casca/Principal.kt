@@ -91,7 +91,16 @@ class Principal : Activity() {
     // Na janelinha a página mostra só o vídeo (classe "pip" no body).
     override fun onPictureInPictureModeChanged(ligado: Boolean, cfg: Configuration) {
         super.onPictureInPictureModeChanged(ligado, cfg)
+        if (ligado) foiPip = true
         web.evaluateJavascript("document.body.classList.toggle('pip', $ligado)", null)
+    }
+
+    // X da janelinha = app parado vindo do PiP: corta o som na hora e fecha.
+    private var foiPip = false
+    override fun onResume() { super.onResume(); foiPip = false }
+    override fun onStop() {
+        super.onStop()
+        if (foiPip) { web.loadUrl("about:blank"); finishAndRemoveTask() }
     }
 
     override fun onSaveInstanceState(s: Bundle) { super.onSaveInstanceState(s); web.saveState(s) }
