@@ -3,6 +3,8 @@ package br.mev.casca
 import android.app.Activity
 import android.app.PictureInPictureParams
 import android.content.res.Configuration
+import android.graphics.Rect
+import android.webkit.JavascriptInterface
 import android.os.Build
 import android.os.Bundle
 import android.util.Rational
@@ -50,12 +52,30 @@ class Principal : Activity() {
         moldura.addView(web, FrameLayout.LayoutParams(-1, -1))
         setContentView(moldura)
         moldura.requestApplyInsets()
+        if (temPip) web.addJavascriptInterface(Ponte(), "Casca")
         if (estado != null) web.restoreState(estado) else web.loadUrl(getString(R.string.url))
         if (temPip) setPictureInPictureParams(paramsPip())
     }
 
+    // A página informa onde está o vídeo (px CSS); a animação da janelinha recorta só essa área.
+    @Volatile private var areaVideo: Rect? = null
+
+    inner class Ponte {
+        @JavascriptInterface fun areaVideo(x: Float, y: Float, w: Float, h: Float) {
+            runOnUiThread {
+                if (isInPictureInPictureMode || w < 10 || h < 10) return@runOnUiThread
+                val d = resources.displayMetrics.density
+                val loc = IntArray(2); web.getLocationInWindow(loc)
+                areaVideo = Rect((loc[0] + x * d).toInt(), (loc[1] + y * d).toInt(),
+                    (loc[0] + (x + w) * d).toInt(), (loc[1] + (y + h) * d).toInt())
+                setPictureInPictureParams(paramsPip())
+            }
+        }
+    }
+
     private fun paramsPip(): PictureInPictureParams {
         val b = PictureInPictureParams.Builder().setAspectRatio(Rational(16, 9))
+        areaVideo?.let { b.setSourceRectHint(it) }
         if (Build.VERSION.SDK_INT >= 31) b.setAutoEnterEnabled(true).setSeamlessResizeEnabled(false)
         return b.build()
     }
@@ -63,7 +83,9 @@ class Principal : Activity() {
     // Botão de início / gesto de sair: entra na janelinha (no Android 12+ o autoEnter já cuida do gesto).
     override fun onUserLeaveHint() {
         super.onUserLeaveHint()
-        if (temPip && !isInPictureInPictureMode) try { enterPictureInPictureMode(paramsPip()) } catch (_: Exception) {}
+        if (temPip && !isInPictureInPictureMode) {
+            try { enterPictureInPictureMode(paramsPip()) } catch (_: Exception) {}
+        }
     }
 
     // Na janelinha a página mostra só o vídeo (classe "pip" no body).
