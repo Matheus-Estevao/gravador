@@ -22,6 +22,7 @@ class Principal : Activity() {
 
     override fun onCreate(estado: Bundle?) {
         super.onCreate(estado)
+        WebView.setWebContentsDebuggingEnabled(true)   // depurar pelo PC (adb forward webview_devtools_remote)
         web = WebView(this)
         web.setBackgroundColor(0xFF0D121B.toInt())
         with(web.settings) {
