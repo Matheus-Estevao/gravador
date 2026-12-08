@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 08/12: simbolo cheio no estilo do icone do Gimbal (objeto claro + cor do app). Gerado por icones/gera.py. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-<group android:translateX="35.28" android:translateY="35.28" android:scaleX="1.56" android:scaleY="1.56">
-<path android:strokeColor="#4AA8FF" android:strokeAlpha="0.18" android:strokeWidth="4.2" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/><path android:strokeColor="#4AA8FF" android:strokeAlpha="0.18" android:strokeWidth="4.2" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M9.5 3.5L12 5.5l2.5-2M9.5 20.5L12 18.5l2.5 2M3.6 10.2l3-.9-.6-3.1M20.4 13.8l-3 .9.6 3.1M3.6 13.8l3 .9-.6 3.1M20.4 10.2l-3-.9.6-3.1"/>
-<path android:strokeColor="#4AA8FF" android:strokeAlpha="1" android:strokeWidth="1.9" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/><path android:strokeColor="#4AA8FF" android:strokeAlpha="1" android:strokeWidth="1.9" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M9.5 3.5L12 5.5l2.5-2M9.5 20.5L12 18.5l2.5 2M3.6 10.2l3-.9-.6-3.1M20.4 13.8l-3 .9.6 3.1M3.6 13.8l3 .9-.6 3.1M20.4 10.2l-3-.9.6-3.1"/>
+<group android:translateX="20.72" android:translateY="19.29" android:scaleX="0.13" android:scaleY="0.13">
+<path android:fillColor="#F4F6FA" android:fillAlpha="1" android:pathData="M122 138h268a38 38 0 0 1 38 38v64a38 38 0 0 1 -38 38h-268a38 38 0 0 1 -38 -38v-64a38 38 0 0 1 38 -38z"/>
+<path android:fillColor="#C3CAD6" android:fillAlpha="1" android:pathData="M126 236h260a10 10 0 0 1 10 10v0a10 10 0 0 1 -10 10h-260a10 10 0 0 1 -10 -10v-0a10 10 0 0 1 10 -10z"/>
+<path android:fillColor="#4AA8FF" android:fillAlpha="1" android:pathData="M361 180a11 11 0 1 0 22 0a11 11 0 1 0 -22 0z"/>
+<path android:fillColor="#E3E7EE" android:fillAlpha="1" android:pathData="M306 174h38a6 6 0 0 1 6 6v0a6 6 0 0 1 -6 6h-38a6 6 0 0 1 -6 -6v-0a6 6 0 0 1 6 -6z"/>
+<path android:strokeColor="#4AA8FF" android:strokeAlpha="1" android:strokeWidth="24" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M172 308 C156 338 192 360 176 396"/>
+<path android:strokeColor="#4AA8FF" android:strokeAlpha="1" android:strokeWidth="24" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M256 308 C240 338 276 360 260 396"/>
+<path android:strokeColor="#4AA8FF" android:strokeAlpha="1" android:strokeWidth="24" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M340 308 C324 338 360 360 344 396"/>
 </group></vector>

@@ -1,15 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp" android:height="108dp"
-    android:viewportWidth="108" android:viewportHeight="108">
-    <path android:strokeColor="#FFB547" android:strokeAlpha="0.18" android:strokeWidth="6.5" android:strokeLineCap="round" android:pathData="M41.52,51.66L41.52,56.34"/>
-    <path android:strokeColor="#FFB547" android:strokeAlpha="0.18" android:strokeWidth="6.5" android:strokeLineCap="round" android:pathData="M47.76,46.20L47.76,61.80"/>
-    <path android:strokeColor="#FFB547" android:strokeAlpha="0.18" android:strokeWidth="6.5" android:strokeLineCap="round" android:pathData="M60.24,46.20L60.24,61.80"/>
-    <path android:strokeColor="#FFB547" android:strokeAlpha="0.18" android:strokeWidth="6.5" android:strokeLineCap="round" android:pathData="M66.48,51.66L66.48,56.34"/>
-    <path android:strokeColor="#FFB547" android:strokeAlpha="0.18" android:strokeWidth="6.5" android:strokeLineCap="round" android:pathData="M54.00,40.74L54.00,67.26"/>
-    <path android:strokeColor="#FFB547" android:strokeAlpha="1" android:strokeWidth="2.96" android:strokeLineCap="round" android:pathData="M41.52,51.66L41.52,56.34"/>
-    <path android:strokeColor="#FFB547" android:strokeAlpha="1" android:strokeWidth="2.96" android:strokeLineCap="round" android:pathData="M47.76,46.20L47.76,61.80"/>
-    <path android:strokeColor="#FFB547" android:strokeAlpha="1" android:strokeWidth="2.96" android:strokeLineCap="round" android:pathData="M60.24,46.20L60.24,61.80"/>
-    <path android:strokeColor="#FFB547" android:strokeAlpha="1" android:strokeWidth="2.96" android:strokeLineCap="round" android:pathData="M66.48,51.66L66.48,56.34"/>
-    <path android:strokeColor="#FFB547" android:strokeAlpha="1" android:strokeWidth="2.96" android:strokeLineCap="round" android:pathData="M54.00,40.74L54.00,67.26"/>
-</vector>
+<!-- 08/12: simbolo cheio no estilo do icone do Gimbal (objeto claro + cor do app). Gerado por icones/gera.py. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+<group android:translateX="22.00" android:translateY="23.38" android:scaleX="0.125" android:scaleY="0.125">
+<path android:strokeColor="#E3E7EE" android:strokeAlpha="1" android:strokeWidth="30" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M150 214 V222 Q150 336 256 336 Q362 336 362 222 V214"/>
+<path android:fillColor="#E3E7EE" android:fillAlpha="1" android:pathData="M251 336h10a10 10 0 0 1 10 10v44a10 10 0 0 1 -10 10h-10a10 10 0 0 1 -10 -10v-44a10 10 0 0 1 10 -10z"/>
+<path android:fillColor="#E3E7EE" android:fillAlpha="1" android:pathData="M186 394h140a16 16 0 0 1 16 16v0a16 16 0 0 1 -16 16h-140a16 16 0 0 1 -16 -16v-0a16 16 0 0 1 16 -16z"/>
+<path android:fillColor="#FFB547" android:fillAlpha="1" android:pathData="M256 64h0a66 66 0 0 1 66 66v92a66 66 0 0 1 -66 66h-0a66 66 0 0 1 -66 -66v-92a66 66 0 0 1 66 -66z"/>
+<path android:fillColor="#F08F1A" android:fillAlpha="1" android:pathData="M190 176 h132 v46 a66 66 0 0 1 -132 0 z"/>
+<path android:fillColor="#F4F6FA" android:fillAlpha="0.85" android:pathData="M221 112h70a7 7 0 0 1 7 7v0a7 7 0 0 1 -7 7h-70a7 7 0 0 1 -7 -7v-0a7 7 0 0 1 7 -7z"/>
+<path android:fillColor="#F4F6FA" android:fillAlpha="0.85" android:pathData="M221 144h70a7 7 0 0 1 7 7v0a7 7 0 0 1 -7 7h-70a7 7 0 0 1 -7 -7v-0a7 7 0 0 1 7 -7z"/>
+</group></vector>
