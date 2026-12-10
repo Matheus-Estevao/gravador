@@ -12,7 +12,7 @@ import java.util.concurrent.TimeUnit
 object Bt {
     private const val MAC = "A8:D1:62:15:CD:2D"
 
-    private fun ehOBuds(d: BluetoothDevice): Boolean = try {
+    fun ehOBuds(d: BluetoothDevice): Boolean = try {
         d.address.equals(MAC, true) || (d.name ?: "").contains("Buds4 Pro", true)
     } catch (e: SecurityException) { false }
 

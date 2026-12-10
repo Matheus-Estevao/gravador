@@ -19,6 +19,7 @@ class Widget : AppWidgetProvider() {
     companion object {
         const val BASE = "https://servidor.tail3d095b.ts.net:8470/pc/"
         @Volatile var ultimo = false   // último estado desenhado (true = celular)
+        @Volatile private var pendente = false   // já há um redesenho a caminho
 
         fun desenhar(ctx: Context, noCelular: Boolean, trocando: Boolean = false) {
             ultimo = noCelular
@@ -67,10 +68,17 @@ class Widget : AppWidgetProvider() {
         super.onReceive(ctx, i)
         when (i.action) {
             Intent.ACTION_MY_PACKAGE_REPLACED,   // app atualizado: redesenha o atalho com o visual novo
+            "br.mev.fone.SINCRONIZAR" -> atualizar(ctx, forcar = true)   // pedido de fora (PC por adb): redesenha pelo estado real
             BluetoothDevice.ACTION_ACL_CONNECTED, BluetoothDevice.ACTION_ACL_DISCONNECTED,
             "android.bluetooth.a2dp.profile.action.CONNECTION_STATE_CHANGED",
             "android.bluetooth.headset.profile.action.CONNECTION_STATE_CHANGED",
-            "android.bluetooth.action.LE_AUDIO_CONNECTION_STATE_CHANGED" -> atualizar(ctx)
+            "android.bluetooth.action.LE_AUDIO_CONNECTION_STATE_CHANGED" -> {
+                // 10/12: só o Buds interessa. Antes, qualquer Bluetooth (PC como mouse, relógio, carro) redesenhava
+                // o ícone e gastava as 10 trocas por dia que o Android dá em segundo plano: o ícone travava no desenho velho.
+                @Suppress("DEPRECATION")
+                val d = i.getParcelableExtra<BluetoothDevice>(BluetoothDevice.EXTRA_DEVICE)
+                if (d == null || Bt.ehOBuds(d)) atualizar(ctx)
+            }
             // Prévia para conferir o visual antes de entregar: grava PNGs em Android/data/br.mev.fone/files
             // Teste sem mexer no fone: grava em files/teste.txt o que o toque faria (casa e fora de casa)
             "br.mev.fone.TESTE" -> {
@@ -96,14 +104,22 @@ class Widget : AppWidgetProvider() {
         }
     }
 
-    private fun atualizar(ctx: Context) {
+    // Vários avisos do Bluetooth chegam juntos numa troca: um só redesenho, e só se o desenho mudar de verdade.
+    private fun atualizar(ctx: Context, forcar: Boolean = false) {
         if (Troca.ocupado()) return
+        if (pendente && !forcar) return
+        pendente = true
+        val app = ctx.applicationContext
         val p = goAsync()
         Thread {
             try {
-                Thread.sleep(600)   // deixa o Bluetooth assentar
-                if (!Troca.ocupado()) desenhar(ctx, Bt.noCelular(ctx))
-            } finally { p.finish() }
+                Thread.sleep(1500)   // deixa o Bluetooth assentar
+                pendente = false
+                if (!Troca.ocupado()) {
+                    val noCel = Bt.noCelular(app)
+                    if (forcar || Atalho.aplicado(app) != Atalho.estadoDe(noCel)) desenhar(app, noCel)
+                }
+            } finally { pendente = false; p.finish() }
         }.start()
     }
 }

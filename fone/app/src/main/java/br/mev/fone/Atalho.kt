@@ -70,10 +70,16 @@ object Atalho {
 
     fun atualizar(ctx: Context, noCelular: Boolean) = atualizar(ctx, estadoDe(noCelular))
 
-    fun atualizar(ctx: Context, estado: String) {
-        try {
-            ctx.getSystemService(ShortcutManager::class.java)?.updateShortcuts(listOf(info(ctx, estado)))
-        } catch (_: Throwable) { }
+    /** Último desenho que o sistema aceitou ("" = não sei: redesenhar na próxima). */
+    fun aplicado(ctx: Context): String = ctx.getSharedPreferences("estado", 0).getString("icone", "") ?: ""
+
+    /** Troca o desenho. Devolve false se o sistema recusou (em segundo plano o Android limita a 10 trocas por dia). */
+    fun atualizar(ctx: Context, estado: String): Boolean {
+        val ok = try {
+            ctx.getSystemService(ShortcutManager::class.java)?.updateShortcuts(listOf(info(ctx, estado))) == true
+        } catch (_: Throwable) { false }
+        ctx.getSharedPreferences("estado", 0).edit().putString("icone", if (ok) estado else "").apply()
+        return ok
     }
 
     fun fixar(ctx: Context, noCelular: Boolean) {
