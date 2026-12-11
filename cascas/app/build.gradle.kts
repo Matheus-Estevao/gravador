@@ -18,6 +18,7 @@ android {
         create("cam") { applicationId = "br.mev.casca.camera" }
         create("caixa") { applicationId = "br.mev.casca.caixa" }
         create("pc") { applicationId = "br.mev.casca.pc" }
+        create("ia") { applicationId = "br.mev.casca.ia" }   // IA local: pagina dentro do APK (assets), sem servidor
     }
     buildTypes { release { isMinifyEnabled = false } }
     compileOptions {

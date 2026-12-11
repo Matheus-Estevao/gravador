@@ -1,4 +1,4 @@
-name: Cascas (Ar, Câmera, Caixa, PC)
+name: Cascas (Ar, Câmera, Caixa, PC, IA local)
 on:
   push:
     branches: [main]
@@ -27,7 +27,7 @@ jobs:
           echo "$KS_B64" | base64 -d > $RUNNER_TEMP/g.jks
           BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
           mkdir -p $RUNNER_TEMP/out
-          for f in ar cam caixa pc; do
+          for f in ar cam caixa pc ia; do
             $BT/zipalign -f 4 cascas/app/build/outputs/apk/$f/release/app-$f-release-unsigned.apk $RUNNER_TEMP/a.apk
             $BT/apksigner sign --ks $RUNNER_TEMP/g.jks --ks-key-alias gravador --ks-pass env:KS_PASS --key-pass env:KS_PASS --out $RUNNER_TEMP/out/$f.apk $RUNNER_TEMP/a.apk
             $BT/apksigner verify $RUNNER_TEMP/out/$f.apk
@@ -39,7 +39,7 @@ jobs:
           git -c user.name=github-actions -c user.email=actions@github.com commit -qm "Cascas build $N"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" cascas
       - uses: actions/upload-artifact@v4
-        with: { name: ar-teste, path: cascas/app/build/outputs/apk/ar/release/app-ar-release-unsigned.apk }
+        with: { name: ar-teste, path: 'cascas/app/build/outputs/apk/*/release/app-*-release-unsigned.apk' }
 
   prova:
     needs: apk
@@ -55,8 +55,10 @@ jobs:
         run: |
           keytool -genkeypair -keystore t.jks -alias t -keyalg RSA -keysize 2048 -validity 30 -storepass testes -keypass testes -dname CN=teste
           BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
-          $BT/zipalign -f 4 s/app-ar-release-unsigned.apk a.apk
+          $BT/zipalign -f 4 s/ar/release/app-ar-release-unsigned.apk a.apk
           $BT/apksigner sign --ks t.jks --ks-pass pass:testes --out teste.apk a.apk
+          $BT/zipalign -f 4 s/ia/release/app-ia-release-unsigned.apk b.apk
+          $BT/apksigner sign --ks t.jks --ks-pass pass:testes --out teste-ia.apk b.apk
       - name: Emulador Android 15 e print
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -71,9 +73,16 @@ jobs:
             adb shell am start -n br.mev.casca.ar/br.mev.casca.Principal
             sleep 12
             adb exec-out screencap -p > prova-ar.png
+            adb install -r teste-ia.apk
+            adb shell am start -n br.mev.casca.ia/br.mev.casca.Principal
+            sleep 8
+            adb exec-out screencap -p > prova-ia.png
+            adb shell input tap 540 1500
+            sleep 3
+            adb exec-out screencap -p > prova-ia-folha.png
       - name: Publicar print no branch cascas-prova
         run: |
-          mkdir p && cp prova-ar.png p/ && cd p
+          mkdir p && cp prova-ar.png p/ && (cp prova-ia*.png p/ || true) && cd p
           git init -q -b cascas-prova
           git -c user.name=github-actions -c user.email=actions@github.com add .
           git -c user.name=github-actions -c user.email=actions@github.com commit -qm "prova ${{ github.run_number }}"

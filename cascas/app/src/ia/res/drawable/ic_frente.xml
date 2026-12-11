@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 11/12: chip "IA" no estilo da faixa do infografico (contorno claro + letras + pinos). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+<!-- pinos -->
+<path android:fillColor="#35D6FF" android:pathData="M42 28h4v8h-4zM52 28h4v8h-4zM62 28h4v8h-4zM42 72h4v8h-4zM52 72h4v8h-4zM62 72h4v8h-4zM28 42h8v4h-8zM28 52h8v4h-8zM28 62h8v4h-8zM72 42h8v4h-8zM72 52h8v4h-8zM72 62h8v4h-8z"/>
+<!-- corpo do chip -->
+<path android:fillColor="#9B8CFF" android:pathData="M42 34h24a8 8 0 0 1 8 8v24a8 8 0 0 1 -8 8h-24a8 8 0 0 1 -8 -8v-24a8 8 0 0 1 8 -8z"/>
+<path android:fillColor="#F4F6FA" android:pathData="M42 37h24a5 5 0 0 1 5 5v24a5 5 0 0 1 -5 5h-24a5 5 0 0 1 -5 -5v-24a5 5 0 0 1 5 -5z" android:fillAlpha="0.12"/>
+<group android:translateX="-1.5" android:scaleX="0.95" android:scaleY="0.95" android:pivotX="54" android:pivotY="54">
+<!-- I -->
+<path android:fillColor="#F4F6FA" android:pathData="M43 44h5v20h-5z"/>
+<!-- A -->
+<path android:fillColor="#F4F6FA" android:pathData="M58.5 44h5l7 20h-5.2l-1.4 -4.3h-6l-1.4 4.3h-5.1zM61 50l-1.8 5.6h3.6z"/>
+</group>
+</vector>
