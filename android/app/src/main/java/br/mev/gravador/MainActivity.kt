@@ -50,6 +50,8 @@ import kotlinx.coroutines.withContext
 
 /** Modo demonstração: abre a lista já com o painel de filtro (pra tirar print). */
 var filtroDemo = false
+/** Modo demonstração: abre a lista já com o painel de recentes. */
+var recentesDemo = false
 
 sealed class Tela {
     data object Lista : Tela()
@@ -81,6 +83,7 @@ class MainActivity : ComponentActivity() {
         intent?.getStringExtra("url_atualizacao")?.let { Atualizador.base = it }
         val abrirCompartilhar = Prefs.demo && intent?.getStringExtra("tela") == "compartilhar"
         filtroDemo = Prefs.demo && intent?.getStringExtra("tela") == "filtro"
+        recentesDemo = Prefs.demo && intent?.getStringExtra("tela") == "recentes"
         val demoPos = if (Prefs.demo) intent?.getIntExtra("pos", -1) ?: -1 else -1
         setContent { Tema { App(telaInicial, abrirCompartilhar, demoPos) } }
         // veio pelo "Compartilhar" (WhatsApp, Galeria...): áudio ou vídeo

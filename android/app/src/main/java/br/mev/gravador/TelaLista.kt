@@ -93,6 +93,7 @@ fun TelaLista(
     val lista = rememberLazyListState()
     var filtro by remember { mutableStateOf(Filtro()) }
     var painel by remember { mutableStateOf(filtroDemo) }
+    var recentes by remember { mutableStateOf(recentesDemo) }
     val medidas by Pasta.medidas.collectAsState()
     LaunchedEffect(pastas) { Pasta.medirTodas(ctx, pastas.flatMap { it.second }) }
     fun durDe(g: Gravacao): Double? = if (Prefs.demo) (5 + (g.chave.hashCode().toLong().let { if (it < 0) -it else it } % 2400)).toDouble()
@@ -193,6 +194,8 @@ fun TelaLista(
                         }
                     }
                     Spacer(Modifier.width(10.dp))
+                    RedondoIc(Icones.recentes, tamanho = 44.dp) { recentes = true }
+                    Spacer(Modifier.width(8.dp))
                     RedondoIc(Icones.ajustes, tamanho = 44.dp, onClick = onAjustes)
                 }
             }
@@ -332,6 +335,9 @@ fun TelaLista(
         }
     }
 
+    if (recentes) PainelRecentes(
+        jaRecebidos = pastas.firstOrNull { it.first.nome == Importar.PASTA }?.second?.map { it.titulo }?.toSet() ?: emptySet(),
+        onFechar = { recentes = false })
     if (painel) PainelFiltro(gravacoes, filtro, mostrarPessoa = aba?.first?.nome.equals("Call", true) || gravacoes.any { it.ehChamada },
         duracaoDe = { durDe(it) }, onAplicar = { filtro = it; painel = false; escopo.launch { lista.scrollToItem(0) } }, onFechar = { painel = false })
 

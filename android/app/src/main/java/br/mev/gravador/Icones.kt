@@ -45,6 +45,9 @@ object Icones {
     val lapis = icone("lapis", "M4 20h4L19 9a2.1 2.1 0 0 0-4-4L4 16z", "M13.5 6.5l4 4")
     val mover = icone("mover", "M3.5 7a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z", "M9 13h6M13 10.5l2.5 2.5-2.5 2.5")
     val compartilhar = icone("compartilhar", "M12 3v12M7.5 7.5L12 3l4.5 4.5", "M5 12v6.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V12")
+    val recentes = icone("recentes", "M12 3.5v10.5M7.5 9.5L12 14l4.5-4.5", "M4 14.5v4A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5v-4")
+    val video = icone("video", "M3.5 7.5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2z", "M15.5 10.5l5-3v9l-5-3z")
+    val onda = icone("onda", "M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2")
     val lixo = icone("lixo", "M4 7h16M9.5 7V4.5h5V7M6 7l1 12.5A1.5 1.5 0 0 0 8.5 21h7a1.5 1.5 0 0 0 1.5-1.5L18 7", "M10 11v6M14 11v6")
 }
 

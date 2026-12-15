@@ -25,6 +25,7 @@ abrir --es tela editar; shot 4-editar 7
 abrir --es tela compartilhar; shot 5-compartilhar 7
 abrir --es tela ajustes; shot 6-ajustes 5
 abrir --es tela filtro; shot 15-filtro-painel 7
+abrir --es tela recentes; shot 18-recentes 7
 toca "Pai"; sleep 1; shot 16-filtro-pai 1
 toca "Mostrar"; shot 17-lista-filtrada 3
 abrir --es tela prova --ei pos 130; shot 11-prova-7-vozes 7
