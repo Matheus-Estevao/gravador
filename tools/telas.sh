@@ -89,6 +89,19 @@ segura "Voz 261121"; sleep 1; toca "Apagar"; shot 32-lixeira-pergunta 3
 toca "Allow"; shot 33-depois-lixeira 4
 pasta "depois de apagar Voz 261121 (lixeira)"
 adb shell content query --uri content://media/external/audio/media --projection _display_name:is_trashed --where "is_trashed=1" >> $OUT/pastas.txt 2>&1 || true
+# ===== vídeo: chega pelo Compartilhar, vira áudio em Recordings/Importados =====
+adb shell "mkdir -p /sdcard/Movies/WhatsApp"; adb push tools/amostras/VID-20261215-WA0001.mp4 /sdcard/Movies/WhatsApp/
+adb shell content call --uri content://media --method scan_volume --arg external_primary || true
+sleep 4
+adb shell pm grant $P android.permission.READ_MEDIA_VIDEO; adb shell pm grant $P android.permission.READ_MEDIA_AUDIO
+VID=$(adb shell content query --uri content://media/external/video/media --projection _id --where "_display_name=\'VID-20261215-WA0001.mp4\'" | tr -d '\r' | sed -n 's/.*_id=\([0-9]*\).*/\1/p' | head -1)
+echo "id do vídeo no MediaStore: $VID" | tee -a $OUT/pastas.txt
+read X Y <<< "$(python3 tools/ui.py desc recentes)"; adb shell input tap $X $Y; shot 35-recentes-de-verdade 5
+adb shell input keyevent KEYCODE_BACK; sleep 1
+adb shell am start -n $P/.MainActivity -a android.intent.action.SEND -t video/mp4 --eu android.intent.extra.STREAM content://media/external/video/media/$VID --grant-read-uri-permission
+shot 36-video-compartilhado 8
+pasta "depois de compartilhar o vídeo VID-20261215-WA0001.mp4 (tem que aparecer Importados/VID-20261215-WA0001.m4a)"
+adb pull "$R/Importados/VID-20261215-WA0001.m4a" extraido.m4a && { file extraido.m4a; ls -la extraido.m4a; } >> $OUT/pastas.txt 2>&1 || echo "FALHOU: áudio do vídeo não apareceu em Importados" >> $OUT/pastas.txt
 read X Y <<< "$(python3 tools/ui.py desc ajustes)"; adb shell input tap $X $Y; shot 34-ajustes-atualizacao 5
 # ===== botão Atualizar: servidor falso no computador do emulador com "versão nova" =====
 mkdir -p srv; cp $APK srv/Gravador.apk; echo 99999 > srv/versao.txt
