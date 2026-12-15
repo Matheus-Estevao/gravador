@@ -65,7 +65,7 @@ object Recentes {
             "instagram" in c -> "Instagram"
             "dcim/camera" in c -> "Câmera"
             "download" in c -> "Downloads"
-            "screenrecord" in c || "gravações de tela" in c -> "Gravação de tela"
+            "screen record" in c || "screenrecord" in c -> "Gravação de tela"
             else -> caminho.trimEnd('/').substringAfterLast('/').ifEmpty { "Celular" }
         }
     }
@@ -91,14 +91,34 @@ object Recentes {
                 }
             } catch (e: Exception) { }
         }
+        out += whatsapp(desde * 1000)
         return out.sortedByDescending { it.quando }.take(max)
+    }
+
+    /** Pode ler as pastas escondidas do WhatsApp (acesso a todos os arquivos). */
+    fun veWhatsapp() = Build.VERSION.SDK_INT >= 30 && android.os.Environment.isExternalStorageManager()
+
+    /** Áudios de voz e áudios do WhatsApp: ficam atrás de .nomedia, fora da galeria; só lendo a pasta direto. */
+    private fun whatsapp(desde: Long): List<Midia> {
+        if (!veWhatsapp()) return emptyList()
+        val raiz = java.io.File(android.os.Environment.getExternalStorageDirectory(), "Android/media/com.whatsapp/WhatsApp/Media")
+        val exts = setOf("opus", "ogg", "m4a", "mp3", "aac", "amr", "wav")
+        val out = mutableListOf<Midia>()
+        listOf("WhatsApp Voice Notes", "WhatsApp Audio").forEach { pasta ->
+            java.io.File(raiz, pasta).walkTopDown().maxDepth(3).filter {
+                it.isFile && !it.name.startsWith(".") && it.extension.lowercase() in exts && it.lastModified() >= desde && it.length() > 0
+            }.forEach { f ->
+                out += Midia(Uri.fromFile(f), f.name, if (pasta.contains("Voice")) "WhatsApp (voz)" else "WhatsApp", f.lastModified(), 0.0, false)
+            }
+        }
+        return out
     }
 
     private fun demo(): List<Midia> {
         val agora = System.currentTimeMillis(); val min = 60_000L
         return listOf(
             Midia(Uri.EMPTY, "VID-20261215-WA0012.mp4", "WhatsApp", agora - 4 * min, 51.0, true),
-            Midia(Uri.EMPTY, "PTT-20261215-WA0031.opus", "WhatsApp", agora - 38 * min, 74.0, false),
+            Midia(Uri.EMPTY, "PTT-20261215-WA0031.opus", "WhatsApp (voz)", agora - 38 * min, 74.0, false),
             Midia(Uri.EMPTY, "20261215_101522.mp4", "Câmera", agora - 260 * min, 192.0, true),
             Midia(Uri.EMPTY, "PTT-20261214-WA0107.opus", "WhatsApp", agora - 1500 * min, 23.0, false),
             Midia(Uri.EMPTY, "aula-neuro-modulo3.mp3", "Downloads", agora - 2900 * min, 3540.0, false),
@@ -126,6 +146,16 @@ fun PainelRecentes(jaRecebidos: Set<String>, onFechar: () -> Unit) {
             Text("Recentes no celular", color = Cor.texto, fontSize = 20.sp, fontWeight = FontWeight.Bold)
             Text("Áudios e vídeos dos últimos 30 dias", color = Cor.sub, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
             Espaco(12)
+            if (permitido && !Prefs.demo && !Recentes.veWhatsapp() && Build.VERSION.SDK_INT >= 30) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Áudios de voz do WhatsApp ficam escondidos.", color = Cor.sub, fontSize = 12.5.sp, modifier = Modifier.weight(1f))
+                    BotaoAzul("Incluir", forte = false) {
+                        ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:" + ctx.packageName)))
+                        onFechar()
+                    }
+                }
+                Espaco(10)
+            }
             when {
                 !permitido -> Column {
                     Text("O Gravador precisa ver os áudios e vídeos do celular.", color = Cor.texto2, fontSize = 14.sp)
