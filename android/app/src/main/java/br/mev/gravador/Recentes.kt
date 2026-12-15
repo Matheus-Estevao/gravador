@@ -177,10 +177,9 @@ fun PainelRecentes(jaRecebidos: Set<String>, onFechar: () -> Unit) {
                                 Spacer(Modifier.width(11.dp))
                                 Column(Modifier.weight(1f)) {
                                     Text(base, color = Cor.texto, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    Text(buildString {
-                                        append(m.origem); append(" · "); append(if (m.video) "vídeo" else "áudio")
-                                        append(" · "); append(diaCurto(m.quando)); if (m.duracao > 0) append(" · ").append(duracaoCurta(m.duracao))
-                                    }, color = Cor.sub, fontSize = 12.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(buildString { append(diaCurto(m.quando)); if (m.duracao > 0) append(" · ").append(duracaoCurta(m.duracao)) },
+                                        color = Cor.texto2, fontSize = 12.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(m.origem, color = Cor.sub, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 }
                                 Spacer(Modifier.width(8.dp))
                                 if (recebido) Etiqueta("recebido", Cor.verde, Cor.verde2)
