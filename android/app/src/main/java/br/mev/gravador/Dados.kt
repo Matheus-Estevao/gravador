@@ -128,7 +128,7 @@ object Pasta {
     }
 
     // ".trashed-..." e ".pending-..." são arquivos escondidos do Android (lixeira): não aparecem
-    private fun ehAudio(nome: String, mime: String) = !nome.startsWith(".") && (mime.startsWith("audio") || nome.substringAfterLast('.', "").lowercase() in EXT_AUDIO)
+    private fun ehAudio(nome: String, mime: String) = !nome.startsWith(".") && (mime.startsWith("audio") || nome.substringAfterLast('.', "").lowercase() in EXT_AUDIO || ehVideo(nome, mime))
 
     /** Todas as subpastas com as gravações de cada uma, mais recentes primeiro. */
     fun listarTudo(ctx: Context): List<Pair<Pastinha, List<Gravacao>>> {
@@ -259,7 +259,8 @@ object Arquivos {
             val m = MediaStore.getMediaUri(ctx, g.uri) ?: return null
             val id = m.lastPathSegment?.toLongOrNull() ?: return null
             val vol = m.pathSegments.firstOrNull() ?: MediaStore.VOLUME_EXTERNAL_PRIMARY
-            android.content.ContentUris.withAppendedId(MediaStore.Audio.Media.getContentUri(vol), id)
+            val tabela = if (ehVideo(g.nome)) MediaStore.Video.Media.getContentUri(vol) else MediaStore.Audio.Media.getContentUri(vol)
+            android.content.ContentUris.withAppendedId(tabela, id)
         }
     } catch (e: Exception) { null }
 

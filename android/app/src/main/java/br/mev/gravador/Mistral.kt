@@ -33,7 +33,7 @@ object Mistral {
     private fun corpoArquivo(ctx: Context, uri: Uri, nome: String, tamanho: Long): RequestBody {
         val tipo = when (nome.substringAfterLast('.').lowercase()) {
             "m4a", "aac" -> "audio/mp4"; "mp3" -> "audio/mpeg"; "wav" -> "audio/wav"; "ogg", "opus" -> "audio/ogg"
-            "flac" -> "audio/flac"; "webm" -> "audio/webm"; else -> "application/octet-stream"
+            "flac" -> "audio/flac"; "webm" -> "audio/webm"; "mp4", "m4v", "mov" -> "video/mp4"; else -> "application/octet-stream"
         }.toMediaType()
         return object : RequestBody() {
             override fun contentType(): MediaType = tipo
@@ -55,10 +55,10 @@ object Mistral {
         }
     }
 
-    private fun transcricao(ctx: Context, g: Gravacao, extras: List<Pair<String, String>>): JSONObject {
+    private fun transcricao(ctx: Context, f: Fonte, extras: List<Pair<String, String>>): JSONObject {
         val b = MultipartBody.Builder().setType(MultipartBody.FORM).addFormDataPart("model", Prefs.modelo)
         extras.forEach { (k, v) -> b.addFormDataPart(k, v) }
-        b.addFormDataPart("file", g.nome, corpoArquivo(ctx, g.uri, g.nome, g.tamanho))
+        b.addFormDataPart("file", f.nome, corpoArquivo(ctx, f.uri, f.nome, f.tamanho))
         val req = Request.Builder().url("${Prefs.base}/v1/audio/transcriptions")
             .header("Authorization", "Bearer ${Prefs.chave}").post(b.build()).build()
         return postar(req)
@@ -66,7 +66,12 @@ object Mistral {
 
     /** Transcreve com separação de vozes e, se der, com o tempo de cada palavra. */
     fun transcrever(ctx: Context, g: Gravacao, duracao: Double): Conversa {
-        val j = transcricao(ctx, g, listOf("diarize" to "true", "timestamp_granularities" to "segment"))
+        val f = Audio.fonte(ctx, g)  // vídeo: manda só o áudio
+        try { return transcreverFonte(ctx, g, f, duracao) } finally { f.limpar() }
+    }
+
+    private fun transcreverFonte(ctx: Context, g: Gravacao, f: Fonte, duracao: Double): Conversa {
+        val j = transcricao(ctx, f, listOf("diarize" to "true", "timestamp_granularities" to "segment"))
         val segs = j.optJSONArray("segments") ?: JSONArray()
         var falas = (0 until segs.length()).mapNotNull { i ->
             val s = segs.getJSONObject(i)
@@ -80,7 +85,7 @@ object Mistral {
 
         // 2ª chamada: tempo de cada palavra (a separação de vozes só dá o tempo da frase)
         try {
-            val w = transcricao(ctx, g, listOf("timestamp_granularities" to "word"))
+            val w = transcricao(ctx, f, listOf("timestamp_granularities" to "word"))
             val ws = w.optJSONArray("segments") ?: JSONArray()
             val palavras = (0 until ws.length()).map { ws.getJSONObject(it) }
                 .filter { it.optString("text").isNotBlank() }

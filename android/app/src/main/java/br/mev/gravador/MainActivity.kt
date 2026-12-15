@@ -83,6 +83,14 @@ class MainActivity : ComponentActivity() {
         filtroDemo = Prefs.demo && intent?.getStringExtra("tela") == "filtro"
         val demoPos = if (Prefs.demo) intent?.getIntExtra("pos", -1) ?: -1 else -1
         setContent { Tema { App(telaInicial, abrirCompartilhar, demoPos) } }
+        // veio pelo "Compartilhar" (WhatsApp, Galeria...): áudio ou vídeo
+        if (savedInstanceState == null) Importar.receber(this, Importar.uris(intent))
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        Importar.receber(this, Importar.uris(intent))
     }
 }
 
@@ -126,6 +134,9 @@ fun App(inicial: Tela, abrirCompartilhar: Boolean, demoPos: Int = -1) {
     val escolher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
         r.data?.data?.let { Pasta.guardar(ctx, it); temPasta = true; recarregar++ }
     }
+
+    val chegou by Importar.chegou.collectAsState()
+    LaunchedEffect(chegou) { if (chegou > 0) { temPasta = Pasta.temAcesso(ctx); recarregar++; pilha = listOf(Tela.Lista) } }
 
     LaunchedEffect(Unit) { Atualizador.procurar() }
     BackHandler(enabled = pilha.size > 1) { voltar() }

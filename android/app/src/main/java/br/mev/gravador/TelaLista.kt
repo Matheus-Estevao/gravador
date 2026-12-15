@@ -98,6 +98,8 @@ fun TelaLista(
     fun durDe(g: Gravacao): Double? = if (Prefs.demo) (5 + (g.chave.hashCode().toLong().let { if (it < 0) -it else it } % 2400)).toDouble()
         else Banco.ler(g.chave)?.duracao?.takeIf { it > 0 } ?: Pasta.duracaoGuardada(g)
 
+    val abaPedida by Importar.abaPedida.collectAsState()
+    LaunchedEffect(abaPedida, pastas) { abaPedida?.let { n -> if (pastas.any { it.first.nome == n }) { abaNome = n; Importar.abaPedida.value = null } } }
     LaunchedEffect(abaNome) { sel.clear() }
     // some da seleção o que não existe mais
     LaunchedEffect(gravacoes) { val ex = gravacoes.map { it.chave }.toSet(); sel.retainAll { it in ex } }
