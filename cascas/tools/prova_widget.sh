@@ -41,6 +41,12 @@ PY
 read X Y _ < <(centro $OUT/d-dialogo.xml 'txt=(add to home screen|add|adicionar.*)')
 [ -n "$X" ] && adb shell input tap $X $Y
 sleep 4; adb shell input keyevent HOME; sleep 2
+# o widget 4x3 pode ter ido pra outra página: passa as páginas até achar
+for pg in 1 2 3 4; do
+  adb shell uiautomator dump /sdcard/d.xml; adb pull /sdcard/d.xml $OUT/d-pg$pg.xml
+  grep -q "$PKG:id/raiz" $OUT/d-pg$pg.xml && break
+  adb shell input swipe 950 1300 130 1300 300; sleep 2
+done
 adb exec-out screencap -p > $OUT/01-tela.png
 toque() { # toque com pressão visível: desce, segura 250 ms, solta
   adb shell input motionevent DOWN $1 $2; sleep 0.25; adb shell input motionevent UP $1 $2; }
