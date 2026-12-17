@@ -100,6 +100,8 @@ w('drawable/w_trilho_barra.xml', f'''
 <shape {NS}><corners android:radius="5dp"/><solid android:color="#5C000000"/></shape>''')
 
 # ---------- tamanhos ----------
+# Obs.: favoritos/ventilador ficam em LinearLayout, NÃO em RadioGroup: o RadioGroup desmarca de novo o mesmo botão
+# quando ele é desmarcado e remarcado por código (desliga/liga o ar) e a seleção sumia.
 G = dict(suf='g', nome='ar_widget', vidro='w_vidro', padH=14, padV=13, gap=9, ic=56, icIn=30, centroM=12, tit=19, titH=24,
          chip=15, chipH=12, chipV=8, sub=13.5, swH=44, thumbW=40, bola=34, red=56, redTxt=28, barH=30, fillH=9, knob=28,
          barM=12, tempW=50, tempTxt=22, small=20, smallM=8, trPad=4, fav=15, vent=13.5)
@@ -223,18 +225,18 @@ def layout(t):
         <!-- favoritos -->
         <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="{t['gap']}dp" android:orientation="horizontal" android:gravity="center_vertical">
             <ImageView android:layout_width="{t['small']}dp" android:layout_height="{t['small']}dp" android:layout_marginEnd="{t['smallM']}dp" android:src="@drawable/w_ic_estrela"/>
-            <RadioGroup android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="horizontal"
+            <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="horizontal"
                 android:background="@drawable/w_trilho" android:padding="{t['trPad']}dp">
 {favs}
-            </RadioGroup>
+            </LinearLayout>
         </LinearLayout>
         <!-- ventilador -->
         <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="{t['gap']}dp" android:orientation="horizontal" android:gravity="center_vertical">
             <ImageView android:layout_width="{t['small']}dp" android:layout_height="{t['small']}dp" android:layout_marginEnd="{t['smallM']}dp" android:src="@drawable/w_ic_vent"/>
-            <RadioGroup android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="horizontal"
+            <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="horizontal"
                 android:background="@drawable/w_trilho" android:padding="{t['trPad']}dp">
 {vents}
-            </RadioGroup>
+            </LinearLayout>
         </LinearLayout>
     </LinearLayout>
 </FrameLayout>'''

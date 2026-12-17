@@ -121,7 +121,7 @@
         <!-- favoritos -->
         <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="5dp" android:orientation="horizontal" android:gravity="center_vertical">
             <ImageView android:layout_width="16dp" android:layout_height="16dp" android:layout_marginEnd="5dp" android:src="@drawable/w_ic_estrela"/>
-            <RadioGroup android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="horizontal"
+            <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="horizontal"
                 android:background="@drawable/w_trilho" android:padding="3dp">
                 <RadioButton android:id="@+id/fav0" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp" android:button="@null"
                     android:gravity="center" android:textSize="12.5sp" android:maxLines="1" android:textColor="@color/w_seg_txt" android:includeFontPadding="false"
@@ -132,12 +132,12 @@
                 <RadioButton android:id="@+id/fav2" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp" android:button="@null"
                     android:gravity="center" android:textSize="12.5sp" android:maxLines="1" android:textColor="@color/w_seg_txt" android:includeFontPadding="false"
                     android:background="@drawable/w_seg_sel" android:stateListAnimator="@animator/w_aperto_leve" android:text="--°"/>
-            </RadioGroup>
+            </LinearLayout>
         </LinearLayout>
         <!-- ventilador -->
         <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="5dp" android:orientation="horizontal" android:gravity="center_vertical">
             <ImageView android:layout_width="16dp" android:layout_height="16dp" android:layout_marginEnd="5dp" android:src="@drawable/w_ic_vent"/>
-            <RadioGroup android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="horizontal"
+            <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="horizontal"
                 android:background="@drawable/w_trilho" android:padding="3dp">
                 <RadioButton android:id="@+id/v0" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp" android:button="@null"
                     android:gravity="center" android:textSize="11.5sp" android:maxLines="1" android:textColor="@color/w_seg_txt" android:includeFontPadding="false"
@@ -157,7 +157,7 @@
                 <RadioButton android:id="@+id/v5" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp" android:button="@null"
                     android:gravity="center" android:textSize="11.5sp" android:maxLines="1" android:textColor="@color/w_seg_txt" android:includeFontPadding="false"
                     android:background="@drawable/w_seg_sel" android:stateListAnimator="@animator/w_aperto_leve" android:text="Máx"/>
-            </RadioGroup>
+            </LinearLayout>
         </LinearLayout>
     </LinearLayout>
 </FrameLayout>
