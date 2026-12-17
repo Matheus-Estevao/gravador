@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android" android:enterFadeDuration="450" android:exitFadeDuration="450">
+ <item android:state_checked="true"><layer-list><item android:width="24dp" android:height="24dp" android:drawable="@drawable/w_ic_split"/></layer-list></item>
+ <item><layer-list><item android:width="24dp" android:height="24dp" android:drawable="@drawable/w_ic_split_off"/></layer-list></item>
+</selector>

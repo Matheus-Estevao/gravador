@@ -31,6 +31,14 @@ class ArWidget : AppWidgetProvider() {
         private val FAV = intArrayOf(R.id.fav0, R.id.fav1, R.id.fav2)
         private val SEG = intArrayOf(R.id.v0, R.id.v1, R.id.v2, R.id.v3, R.id.v4, R.id.v5)
         private val KNOB = intArrayOf(R.id.k0, R.id.k1, R.id.k2, R.id.k3, R.id.k4, R.id.k5, R.id.k6, R.id.k7, R.id.k8, R.id.k9, R.id.k10, R.id.k11, R.id.k12, R.id.k13, R.id.k14)
+        private val FILL = intArrayOf(R.id.f0, R.id.f1, R.id.f2, R.id.f3, R.id.f4, R.id.f5, R.id.f6, R.id.f7, R.id.f8, R.id.f9, R.id.f10, R.id.f11, R.id.f12, R.id.f13, R.id.f14)
+
+        // ViewFlipper: quando o texto muda, troca de lado (o filho novo entra animado, o velho sai)
+        private fun lado(ctx: Context, chave: String, txt: String): Int {
+            val p = prefs(ctx); val l = p.getInt("lado_$chave", 0)
+            if (p.getString("txt_$chave", null) == txt) return l
+            val n = 1 - l; p.edit().putInt("lado_$chave", n).putString("txt_$chave", txt).apply(); return n
+        }
 
         private fun prefs(ctx: Context) = ctx.getSharedPreferences("widget_ar", Context.MODE_PRIVATE)
         private fun arAtual(ctx: Context) = prefs(ctx).getString("ar", "quarto") ?: "quarto"
@@ -69,47 +77,52 @@ class ArWidget : AppWidgetProvider() {
 
         // Layout responsivo (Android 12+): 2 fileiras = compacto, 3 fileiras = grande; o launcher escolhe.
         fun desenhar(ctx: Context, a: JSONObject?, erro: Boolean = false) {
-            val grande = preencher(ctx, RemoteViews(ctx.packageName, R.layout.ar_widget), a, erro)
-            val compacto = preencher(ctx, RemoteViews(ctx.packageName, R.layout.ar_widget_2), a, erro)
+            val alvo = a?.optDouble("alvo", Double.NaN) ?: Double.NaN
+            val tTxt = if (alvo.isNaN()) "--°" else "${Math.round(alvo)}°"
+            val nome = if (arAtual(ctx) == "sala") "Sala" else "Quarto"
+            val lt = lado(ctx, "temp", tTxt); val ln = lado(ctx, "tit", nome)
+            val grande = preencher(ctx, RemoteViews(ctx.packageName, R.layout.ar_widget), a, erro, lt, ln)
+            val compacto = preencher(ctx, RemoteViews(ctx.packageName, R.layout.ar_widget_2), a, erro, lt, ln)
             val rv = if (android.os.Build.VERSION.SDK_INT >= 31)
                 RemoteViews(mapOf(android.util.SizeF(250f, 100f) to compacto, android.util.SizeF(250f, 250f) to grande))
             else compacto
             AppWidgetManager.getInstance(ctx).updateAppWidget(ComponentName(ctx, ArWidget::class.java), rv)
         }
 
-        private fun preencher(ctx: Context, v: RemoteViews, a: JSONObject?, erro: Boolean): RemoteViews {
+        private fun preencher(ctx: Context, v: RemoteViews, a: JSONObject?, erro: Boolean, lt: Int, ln: Int): RemoteViews {
             val id = arAtual(ctx)
             val lig = a?.optBoolean("ligado") == true
             val alvo = a?.optDouble("alvo", Double.NaN) ?: Double.NaN
             val vent = a?.optString("vent") ?: ""
             val modo = a?.optString("modo") ?: "COOL"
 
-            v.setTextViewText(R.id.titulo, if (id == "sala") "Sala" else "Quarto")
+            v.setTextViewText(if (ln == 0) R.id.titulo0 else R.id.titulo1, if (id == "sala") "Sala" else "Quarto")
+            v.setDisplayedChild(R.id.titulo, ln)
             v.setTextViewText(R.id.outro, if (id == "sala") "⇄ Quarto" else "⇄ Sala")
             val dentro = a?.optDouble("interna", Double.NaN) ?: Double.NaN
             val estado = when { erro -> "Sem contato"; a == null -> "Carregando"; lig -> MODOS[modo] ?: modo; else -> "Desligado" }
             v.setTextViewText(R.id.sub, if (dentro.isNaN()) estado else "$estado · ${fmt(dentro)}° dentro")
 
-            // chave
-            v.setViewVisibility(R.id.luz, if (lig) View.VISIBLE else View.GONE)
-            v.setViewVisibility(R.id.bola_on, if (lig) View.VISIBLE else View.GONE)
-            v.setViewVisibility(R.id.bola_off, if (lig) View.GONE else View.VISIBLE)
-            v.setInt(R.id.ic_fundo, "setBackgroundResource", if (lig) R.drawable.w_icone else R.drawable.w_icone_off)
-            v.setImageViewResource(R.id.ic, if (lig) R.drawable.w_ic_split else R.drawable.w_ic_split_off)
+            // chave (Switch desliza sozinho) e brilho do ícone (fade pelo estado checked)
+            v.setCompoundButtonChecked(R.id.pw, lig)
+            v.setCompoundButtonChecked(R.id.ic_estado, lig)
 
-            // barra de temperatura (min..max do aparelho)
+            // barra de temperatura (min..max do aparelho): 15 casas que acendem em fade + bolinha que muda de casa em fade
             val mn = a?.optDouble("min", 16.0) ?: 16.0
             val mx = a?.optDouble("max", 30.0) ?: 30.0
-            v.setTextViewText(R.id.temp, if (alvo.isNaN()) "--°" else "${Math.round(alvo)}°")
-            v.setTextColor(R.id.temp, if (lig || a == null) 0xFFEEF2F8.toInt() else 0xFF7C8596.toInt())
+            val tTxt = if (alvo.isNaN()) "--°" else "${Math.round(alvo)}°"
+            val cor = if (lig || a == null) 0xFFEEF2F8.toInt() else 0xFF7C8596.toInt()
+            v.setTextViewText(if (lt == 0) R.id.temp0 else R.id.temp1, tTxt)
+            v.setTextColor(R.id.temp0, cor); v.setTextColor(R.id.temp1, cor)
+            v.setDisplayedChild(R.id.temp, lt)
             val idx = if (alvo.isNaN()) -1 else ((Math.round(alvo) - mn.toLong()) * 14 / maxOf(1L, mx.toLong() - mn.toLong())).toInt().coerceIn(0, 14)
-            v.setViewVisibility(R.id.barra, if (lig) View.VISIBLE else View.GONE)
-            v.setViewVisibility(R.id.barra_off, if (lig) View.GONE else View.VISIBLE)
-            val prog = if (idx < 0) 0 else idx * 2 + 1      // termina no centro da bolinha
-            v.setProgressBar(R.id.barra, 30, prog, false); v.setProgressBar(R.id.barra_off, 30, prog, false)
             for (k in 0..14) {
-                v.setViewVisibility(KNOB[k], if (k == idx) View.VISIBLE else View.GONE)
-                v.setInt(KNOB[k], "setImageAlpha", if (lig) 255 else 120)
+                v.setCompoundButtonChecked(FILL[k], idx >= 0 && k <= idx)
+                v.setBoolean(FILL[k], "setEnabled", lig)
+                v.setCompoundButtonChecked(KNOB[k], k == idx)
+                v.setBoolean(KNOB[k], "setEnabled", lig)
+                val t = Math.round(mn + k * (mx - mn) / 14.0)
+                v.setOnClickPendingIntent(KNOB[k], pi(ctx, "alvo", 40 + k) { it.putExtra("n", t) })
             }
 
             val favs = a?.optJSONArray("favoritos")
@@ -119,14 +132,12 @@ class ArWidget : AppWidgetProvider() {
                 v.setTextViewText(FAV[i], if (f == null) "—" else "${Math.round(f.optDouble("alvo"))}° · ${VCURTO[fv] ?: fv}")
                 val bate = f != null && lig && Math.round(f.optDouble("alvo")) == Math.round(alvo) &&
                         f.optString("modo") == modo && fv == vent
-                v.setInt(FAV[i], "setBackgroundResource", if (bate) R.drawable.w_seg_on else R.drawable.w_seg_off)
-                v.setTextColor(FAV[i], if (bate) 0xFFFFFFFF.toInt() else 0xB3EEF2F8.toInt())
+                v.setCompoundButtonChecked(FAV[i], bate)
                 v.setOnClickPendingIntent(FAV[i], pi(ctx, "fav", 10 + i) { it.putExtra("n", i) })
             }
             for ((k, val_) in VENTS.withIndex()) {
                 val sel = lig && vent == val_
-                v.setInt(SEG[k], "setBackgroundResource", if (sel) R.drawable.w_seg_on else R.drawable.w_seg_off)
-                v.setTextColor(SEG[k], if (sel) 0xFFFFFFFF.toInt() else 0xB3EEF2F8.toInt())
+                v.setCompoundButtonChecked(SEG[k], sel)
                 v.setOnClickPendingIntent(SEG[k], pi(ctx, "vent", 20 + k) { it.putExtra("v", val_) })
             }
             v.setOnClickPendingIntent(R.id.ic_fundo, pi(ctx, "trocar", 5))
@@ -171,6 +182,10 @@ class ArWidget : AppWidgetProvider() {
                 val atual = a.optDouble("alvo", 23.0)
                 val novo = (Math.round(atual) + if (op == "mais") 1 else -1)
                     .coerceIn(a.optDouble("min", 16.0).toLong(), a.optDouble("max", 30.0).toLong())
+                corpo.put("alvo", novo); a.put("alvo", novo.toDouble())
+            }
+            "alvo" -> {
+                val novo = i.getLongExtra("n", -1L).takeIf { it > 0 } ?: return
                 corpo.put("alvo", novo); a.put("alvo", novo.toDouble())
             }
             "vent" -> { val vv = i.getStringExtra("v") ?: return; corpo.put("vent", vv); a.put("vent", vv) }

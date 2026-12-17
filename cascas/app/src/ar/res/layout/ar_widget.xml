@@ -1,133 +1,163 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- GERADO por cascas/tools/gera_ar_widget.py: editar lá, não aqui -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/raiz"
     android:layout_width="match_parent" android:layout_height="match_parent">
     <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/w_vidro"/>
-    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical"
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:clipChildren="false"
         android:paddingStart="14dp" android:paddingEnd="14dp" android:paddingTop="13dp" android:paddingBottom="13dp">
         <!-- topo: ícone (toque troca Quarto/Sala), nome, chave -->
-        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" android:gravity="center_vertical">
-            <FrameLayout android:id="@+id/ic_fundo" android:layout_width="56dp" android:layout_height="56dp" android:background="@drawable/w_icone">
-                <ImageView android:id="@+id/ic" android:layout_width="30dp" android:layout_height="30dp" android:layout_gravity="center" android:src="@drawable/w_ic_split"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" android:gravity="center_vertical" android:clipChildren="false">
+            <FrameLayout android:id="@+id/ic_fundo" android:layout_width="56dp" android:layout_height="56dp" android:stateListAnimator="@animator/w_aperto">
+                <CheckBox android:id="@+id/ic_estado" android:layout_width="match_parent" android:layout_height="match_parent" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp" android:button="@null"
+                    android:background="@drawable/w_icone_sel" android:foreground="@drawable/w_ic_sel_g" android:foregroundGravity="center"
+                    android:clickable="false" android:focusable="false" android:duplicateParentState="false"/>
             </FrameLayout>
             <LinearLayout android:id="@+id/centro" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="12dp" android:orientation="vertical">
                 <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
-                    <TextView android:id="@+id/titulo" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Quarto"
-                        android:textSize="19sp" android:fontFamily="sans-serif-medium" android:textColor="#FFEEF2F8" android:includeFontPadding="false"/>
+                    <ViewFlipper android:id="@+id/titulo" android:layout_width="wrap_content" android:layout_height="24dp" android:measureAllChildren="true"
+                        android:inAnimation="@anim/w_tit_entra" android:outAnimation="@anim/w_tit_sai">
+                        <TextView android:id="@+id/titulo0" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Quarto"
+                            android:textSize="19sp" android:fontFamily="sans-serif-medium" android:textColor="#FFEEF2F8" android:includeFontPadding="false"/>
+                        <TextView android:id="@+id/titulo1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Quarto"
+                            android:textSize="19sp" android:fontFamily="sans-serif-medium" android:textColor="#FFEEF2F8" android:includeFontPadding="false"/>
+                    </ViewFlipper>
                     <TextView android:id="@+id/outro" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:text="⇄ Sala"
-                        android:background="@drawable/w_chip_mini" android:paddingStart="12dp" android:paddingEnd="12dp" android:paddingTop="8dp" android:paddingBottom="8dp"
+                        android:background="@drawable/w_chip_toque" android:stateListAnimator="@animator/w_aperto"
+                        android:paddingStart="12dp" android:paddingEnd="12dp" android:paddingTop="8dp" android:paddingBottom="8dp"
                         android:textSize="15sp" android:textColor="#D9EEF2F8" android:includeFontPadding="false"/>
                 </LinearLayout>
                 <TextView android:id="@+id/sub" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp"
                     android:textSize="13.5sp" android:textColor="#9EEEF2F8" android:maxLines="1" android:includeFontPadding="false" android:text="Carregando"/>
             </LinearLayout>
-            <FrameLayout android:id="@+id/pw" android:layout_width="74dp" android:layout_height="44dp" android:background="@drawable/w_chave">
-                <ImageView android:id="@+id/luz" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_margin="3dp" android:src="@drawable/w_chave_luz" android:scaleType="fitXY"/>
-                <ImageView android:id="@+id/bola_on" android:layout_width="38dp" android:layout_height="38dp" android:layout_margin="3dp" android:layout_gravity="end|center_vertical" android:src="@drawable/w_bola_on"/>
-                <ImageView android:id="@+id/bola_off" android:layout_width="38dp" android:layout_height="38dp" android:layout_margin="3dp" android:layout_gravity="start|center_vertical" android:src="@drawable/w_bola" android:visibility="gone"/>
-            </FrameLayout>
+            <Switch android:id="@+id/pw" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp"
+                android:background="@null" android:text="" android:textOn="" android:textOff="" android:showText="false" android:switchPadding="0dp"
+                android:switchMinWidth="80dp" android:thumb="@drawable/w_sw_thumb_g" android:track="@drawable/w_sw_track_g"
+                android:thumbTint="#FFFFFFFF" android:thumbTintMode="multiply" android:trackTint="#FFFFFFFF" android:trackTintMode="multiply"
+                android:stateListAnimator="@animator/w_aperto_leve"/>
         </LinearLayout>
-        <!-- barra de temperatura -->
-        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="9dp" android:orientation="horizontal" android:gravity="center_vertical">
-            <TextView android:id="@+id/menos" android:layout_width="56dp" android:layout_height="56dp" android:background="@drawable/w_redondo" android:gravity="center"
+        <!-- barra de temperatura (toque na barra escolhe a temperatura) -->
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="9dp" android:orientation="horizontal" android:gravity="center_vertical" android:clipChildren="false">
+            <TextView android:id="@+id/menos" android:layout_width="56dp" android:layout_height="56dp" android:background="@drawable/w_redondo_toque" android:gravity="center"
+                android:stateListAnimator="@animator/w_aperto"
                 android:text="−" android:textSize="28sp" android:fontFamily="sans-serif-light" android:textColor="#FFEEF2F8" android:includeFontPadding="false"/>
-            <FrameLayout android:layout_width="0dp" android:layout_height="30dp" android:layout_weight="1" android:layout_marginStart="12dp" android:layout_marginEnd="12dp">
-                <ProgressBar android:id="@+id/barra" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="9dp"
-                    android:layout_gravity="center_vertical" android:max="30" android:progress="15" android:progressDrawable="@drawable/w_progresso"/>
-                <ProgressBar android:id="@+id/barra_off" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="9dp"
-                    android:layout_gravity="center_vertical" android:max="30" android:progress="15" android:progressDrawable="@drawable/w_progresso_off" android:visibility="gone"/>
-                <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal">
-                    <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
-                        <ImageView android:id="@+id/k0" android:layout_width="28dp" android:layout_height="28dp" android:layout_gravity="center" android:src="@drawable/w_barra_bola" android:visibility="gone"/>
-                    </FrameLayout>
-                    <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
-                        <ImageView android:id="@+id/k1" android:layout_width="28dp" android:layout_height="28dp" android:layout_gravity="center" android:src="@drawable/w_barra_bola" android:visibility="gone"/>
-                    </FrameLayout>
-                    <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
-                        <ImageView android:id="@+id/k2" android:layout_width="28dp" android:layout_height="28dp" android:layout_gravity="center" android:src="@drawable/w_barra_bola" android:visibility="gone"/>
-                    </FrameLayout>
-                    <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
-                        <ImageView android:id="@+id/k3" android:layout_width="28dp" android:layout_height="28dp" android:layout_gravity="center" android:src="@drawable/w_barra_bola" android:visibility="gone"/>
-                    </FrameLayout>
-                    <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
-                        <ImageView android:id="@+id/k4" android:layout_width="28dp" android:layout_height="28dp" android:layout_gravity="center" android:src="@drawable/w_barra_bola" android:visibility="gone"/>
-                    </FrameLayout>
-                    <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
-                        <ImageView android:id="@+id/k5" android:layout_width="28dp" android:layout_height="28dp" android:layout_gravity="center" android:src="@drawable/w_barra_bola" android:visibility="gone"/>
-                    </FrameLayout>
-                    <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
-                        <ImageView android:id="@+id/k6" android:layout_width="28dp" android:layout_height="28dp" android:layout_gravity="center" android:src="@drawable/w_barra_bola" android:visibility="gone"/>
-                    </FrameLayout>
-                    <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
-                        <ImageView android:id="@+id/k7" android:layout_width="28dp" android:layout_height="28dp" android:layout_gravity="center" android:src="@drawable/w_barra_bola" android:visibility="gone"/>
-                    </FrameLayout>
-                    <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
-                        <ImageView android:id="@+id/k8" android:layout_width="28dp" android:layout_height="28dp" android:layout_gravity="center" android:src="@drawable/w_barra_bola" android:visibility="gone"/>
-                    </FrameLayout>
-                    <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
-                        <ImageView android:id="@+id/k9" android:layout_width="28dp" android:layout_height="28dp" android:layout_gravity="center" android:src="@drawable/w_barra_bola" android:visibility="gone"/>
-                    </FrameLayout>
-                    <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
-                        <ImageView android:id="@+id/k10" android:layout_width="28dp" android:layout_height="28dp" android:layout_gravity="center" android:src="@drawable/w_barra_bola" android:visibility="gone"/>
-                    </FrameLayout>
-                    <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
-                        <ImageView android:id="@+id/k11" android:layout_width="28dp" android:layout_height="28dp" android:layout_gravity="center" android:src="@drawable/w_barra_bola" android:visibility="gone"/>
-                    </FrameLayout>
-                    <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
-                        <ImageView android:id="@+id/k12" android:layout_width="28dp" android:layout_height="28dp" android:layout_gravity="center" android:src="@drawable/w_barra_bola" android:visibility="gone"/>
-                    </FrameLayout>
-                    <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
-                        <ImageView android:id="@+id/k13" android:layout_width="28dp" android:layout_height="28dp" android:layout_gravity="center" android:src="@drawable/w_barra_bola" android:visibility="gone"/>
-                    </FrameLayout>
-                    <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
-                        <ImageView android:id="@+id/k14" android:layout_width="28dp" android:layout_height="28dp" android:layout_gravity="center" android:src="@drawable/w_barra_bola" android:visibility="gone"/>
-                    </FrameLayout>
+            <FrameLayout android:layout_width="0dp" android:layout_height="30dp" android:layout_weight="1" android:layout_marginStart="12dp" android:layout_marginEnd="12dp" android:clipChildren="false">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="9dp" android:layout_gravity="center_vertical" android:orientation="horizontal"
+                    android:background="@drawable/w_trilho_barra">
+                    <CheckBox android:id="@+id/f0" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp" android:button="@null"
+                        android:background="@drawable/w_fill_0" android:clickable="false" android:focusable="false" android:importantForAccessibility="no"/>
+                    <CheckBox android:id="@+id/f1" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp" android:button="@null"
+                        android:background="@drawable/w_fill_1" android:clickable="false" android:focusable="false" android:importantForAccessibility="no"/>
+                    <CheckBox android:id="@+id/f2" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp" android:button="@null"
+                        android:background="@drawable/w_fill_2" android:clickable="false" android:focusable="false" android:importantForAccessibility="no"/>
+                    <CheckBox android:id="@+id/f3" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp" android:button="@null"
+                        android:background="@drawable/w_fill_3" android:clickable="false" android:focusable="false" android:importantForAccessibility="no"/>
+                    <CheckBox android:id="@+id/f4" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp" android:button="@null"
+                        android:background="@drawable/w_fill_4" android:clickable="false" android:focusable="false" android:importantForAccessibility="no"/>
+                    <CheckBox android:id="@+id/f5" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp" android:button="@null"
+                        android:background="@drawable/w_fill_5" android:clickable="false" android:focusable="false" android:importantForAccessibility="no"/>
+                    <CheckBox android:id="@+id/f6" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp" android:button="@null"
+                        android:background="@drawable/w_fill_6" android:clickable="false" android:focusable="false" android:importantForAccessibility="no"/>
+                    <CheckBox android:id="@+id/f7" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp" android:button="@null"
+                        android:background="@drawable/w_fill_7" android:clickable="false" android:focusable="false" android:importantForAccessibility="no"/>
+                    <CheckBox android:id="@+id/f8" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp" android:button="@null"
+                        android:background="@drawable/w_fill_8" android:clickable="false" android:focusable="false" android:importantForAccessibility="no"/>
+                    <CheckBox android:id="@+id/f9" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp" android:button="@null"
+                        android:background="@drawable/w_fill_9" android:clickable="false" android:focusable="false" android:importantForAccessibility="no"/>
+                    <CheckBox android:id="@+id/f10" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp" android:button="@null"
+                        android:background="@drawable/w_fill_10" android:clickable="false" android:focusable="false" android:importantForAccessibility="no"/>
+                    <CheckBox android:id="@+id/f11" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp" android:button="@null"
+                        android:background="@drawable/w_fill_11" android:clickable="false" android:focusable="false" android:importantForAccessibility="no"/>
+                    <CheckBox android:id="@+id/f12" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp" android:button="@null"
+                        android:background="@drawable/w_fill_12" android:clickable="false" android:focusable="false" android:importantForAccessibility="no"/>
+                    <CheckBox android:id="@+id/f13" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp" android:button="@null"
+                        android:background="@drawable/w_fill_13" android:clickable="false" android:focusable="false" android:importantForAccessibility="no"/>
+                    <CheckBox android:id="@+id/f14" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp" android:button="@null"
+                        android:background="@drawable/w_fill_14" android:clickable="false" android:focusable="false" android:importantForAccessibility="no"/>
+                </LinearLayout>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:clipChildren="false">
+                    <RadioButton android:id="@+id/k0" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp" android:button="@null"
+                        android:background="@null" android:foreground="@drawable/w_knob_g" android:foregroundGravity="center"/>
+                    <RadioButton android:id="@+id/k1" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp" android:button="@null"
+                        android:background="@null" android:foreground="@drawable/w_knob_g" android:foregroundGravity="center"/>
+                    <RadioButton android:id="@+id/k2" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp" android:button="@null"
+                        android:background="@null" android:foreground="@drawable/w_knob_g" android:foregroundGravity="center"/>
+                    <RadioButton android:id="@+id/k3" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp" android:button="@null"
+                        android:background="@null" android:foreground="@drawable/w_knob_g" android:foregroundGravity="center"/>
+                    <RadioButton android:id="@+id/k4" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp" android:button="@null"
+                        android:background="@null" android:foreground="@drawable/w_knob_g" android:foregroundGravity="center"/>
+                    <RadioButton android:id="@+id/k5" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp" android:button="@null"
+                        android:background="@null" android:foreground="@drawable/w_knob_g" android:foregroundGravity="center"/>
+                    <RadioButton android:id="@+id/k6" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp" android:button="@null"
+                        android:background="@null" android:foreground="@drawable/w_knob_g" android:foregroundGravity="center"/>
+                    <RadioButton android:id="@+id/k7" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp" android:button="@null"
+                        android:background="@null" android:foreground="@drawable/w_knob_g" android:foregroundGravity="center"/>
+                    <RadioButton android:id="@+id/k8" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp" android:button="@null"
+                        android:background="@null" android:foreground="@drawable/w_knob_g" android:foregroundGravity="center"/>
+                    <RadioButton android:id="@+id/k9" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp" android:button="@null"
+                        android:background="@null" android:foreground="@drawable/w_knob_g" android:foregroundGravity="center"/>
+                    <RadioButton android:id="@+id/k10" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp" android:button="@null"
+                        android:background="@null" android:foreground="@drawable/w_knob_g" android:foregroundGravity="center"/>
+                    <RadioButton android:id="@+id/k11" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp" android:button="@null"
+                        android:background="@null" android:foreground="@drawable/w_knob_g" android:foregroundGravity="center"/>
+                    <RadioButton android:id="@+id/k12" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp" android:button="@null"
+                        android:background="@null" android:foreground="@drawable/w_knob_g" android:foregroundGravity="center"/>
+                    <RadioButton android:id="@+id/k13" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp" android:button="@null"
+                        android:background="@null" android:foreground="@drawable/w_knob_g" android:foregroundGravity="center"/>
+                    <RadioButton android:id="@+id/k14" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp" android:button="@null"
+                        android:background="@null" android:foreground="@drawable/w_knob_g" android:foregroundGravity="center"/>
                 </LinearLayout>
             </FrameLayout>
-            <TextView android:id="@+id/temp" android:layout_width="50dp" android:layout_height="wrap_content" android:gravity="end" android:layout_marginEnd="8dp"
-                android:textSize="22sp" android:fontFamily="sans-serif-medium" android:textColor="#FFEEF2F8" android:includeFontPadding="false" android:text="--°"/>
-            <TextView android:id="@+id/mais" android:layout_width="56dp" android:layout_height="56dp" android:background="@drawable/w_redondo" android:gravity="center"
+            <ViewFlipper android:id="@+id/temp" android:layout_width="50dp" android:layout_height="wrap_content" android:layout_marginEnd="8dp" android:measureAllChildren="true"
+                android:inAnimation="@anim/w_num_entra" android:outAnimation="@anim/w_num_sai" android:clipChildren="false">
+                <TextView android:id="@+id/temp0" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center"
+                    android:textSize="22sp" android:fontFamily="sans-serif-medium" android:textColor="#FFEEF2F8" android:includeFontPadding="false" android:text="--°"/>
+                <TextView android:id="@+id/temp1" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center"
+                    android:textSize="22sp" android:fontFamily="sans-serif-medium" android:textColor="#FFEEF2F8" android:includeFontPadding="false" android:text="--°"/>
+            </ViewFlipper>
+            <TextView android:id="@+id/mais" android:layout_width="56dp" android:layout_height="56dp" android:background="@drawable/w_redondo_toque" android:gravity="center"
+                android:stateListAnimator="@animator/w_aperto"
                 android:text="+" android:textSize="28sp" android:fontFamily="sans-serif-light" android:textColor="#FF6CCBFF" android:includeFontPadding="false"/>
         </LinearLayout>
         <!-- favoritos -->
         <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="9dp" android:orientation="horizontal" android:gravity="center_vertical">
             <ImageView android:layout_width="20dp" android:layout_height="20dp" android:layout_marginEnd="8dp" android:src="@drawable/w_ic_estrela"/>
-            <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="horizontal"
+            <RadioGroup android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="horizontal"
                 android:background="@drawable/w_trilho" android:padding="4dp">
-                <TextView android:id="@+id/fav0" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
-                    android:gravity="center" android:textSize="15sp" android:maxLines="1" android:textColor="#B3EEF2F8"
-                    android:background="@drawable/w_seg_off" android:text="--°"/>
-                <TextView android:id="@+id/fav1" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
-                    android:gravity="center" android:textSize="15sp" android:maxLines="1" android:textColor="#B3EEF2F8"
-                    android:background="@drawable/w_seg_off" android:text="--°"/>
-                <TextView android:id="@+id/fav2" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
-                    android:gravity="center" android:textSize="15sp" android:maxLines="1" android:textColor="#B3EEF2F8"
-                    android:background="@drawable/w_seg_off" android:text="--°"/>
-        </LinearLayout>
+                <RadioButton android:id="@+id/fav0" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp" android:button="@null"
+                    android:gravity="center" android:textSize="15sp" android:maxLines="1" android:textColor="@color/w_seg_txt" android:includeFontPadding="false"
+                    android:background="@drawable/w_seg_sel" android:stateListAnimator="@animator/w_aperto_leve" android:text="--°"/>
+                <RadioButton android:id="@+id/fav1" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp" android:button="@null"
+                    android:gravity="center" android:textSize="15sp" android:maxLines="1" android:textColor="@color/w_seg_txt" android:includeFontPadding="false"
+                    android:background="@drawable/w_seg_sel" android:stateListAnimator="@animator/w_aperto_leve" android:text="--°"/>
+                <RadioButton android:id="@+id/fav2" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp" android:button="@null"
+                    android:gravity="center" android:textSize="15sp" android:maxLines="1" android:textColor="@color/w_seg_txt" android:includeFontPadding="false"
+                    android:background="@drawable/w_seg_sel" android:stateListAnimator="@animator/w_aperto_leve" android:text="--°"/>
+            </RadioGroup>
         </LinearLayout>
         <!-- ventilador -->
         <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="9dp" android:orientation="horizontal" android:gravity="center_vertical">
             <ImageView android:layout_width="20dp" android:layout_height="20dp" android:layout_marginEnd="8dp" android:src="@drawable/w_ic_vent"/>
-            <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="horizontal"
+            <RadioGroup android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="horizontal"
                 android:background="@drawable/w_trilho" android:padding="4dp">
-                <TextView android:id="@+id/v0" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
-                    android:gravity="center" android:textSize="13.5sp" android:maxLines="1" android:textColor="#B3EEF2F8"
-                    android:background="@drawable/w_seg_off" android:text="1%"/>
-                <TextView android:id="@+id/v1" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
-                    android:gravity="center" android:textSize="13.5sp" android:maxLines="1" android:textColor="#B3EEF2F8"
-                    android:background="@drawable/w_seg_off" android:text="Sil."/>
-                <TextView android:id="@+id/v2" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
-                    android:gravity="center" android:textSize="13.5sp" android:maxLines="1" android:textColor="#B3EEF2F8"
-                    android:background="@drawable/w_seg_off" android:text="Baixa"/>
-                <TextView android:id="@+id/v3" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
-                    android:gravity="center" android:textSize="13.5sp" android:maxLines="1" android:textColor="#B3EEF2F8"
-                    android:background="@drawable/w_seg_off" android:text="Média"/>
-                <TextView android:id="@+id/v4" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
-                    android:gravity="center" android:textSize="13.5sp" android:maxLines="1" android:textColor="#B3EEF2F8"
-                    android:background="@drawable/w_seg_off" android:text="Alta"/>
-                <TextView android:id="@+id/v5" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
-                    android:gravity="center" android:textSize="13.5sp" android:maxLines="1" android:textColor="#B3EEF2F8"
-                    android:background="@drawable/w_seg_off" android:text="Máx"/>
-            </LinearLayout>
+                <RadioButton android:id="@+id/v0" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp" android:button="@null"
+                    android:gravity="center" android:textSize="13.5sp" android:maxLines="1" android:textColor="@color/w_seg_txt" android:includeFontPadding="false"
+                    android:background="@drawable/w_seg_sel" android:stateListAnimator="@animator/w_aperto_leve" android:text="1%"/>
+                <RadioButton android:id="@+id/v1" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp" android:button="@null"
+                    android:gravity="center" android:textSize="13.5sp" android:maxLines="1" android:textColor="@color/w_seg_txt" android:includeFontPadding="false"
+                    android:background="@drawable/w_seg_sel" android:stateListAnimator="@animator/w_aperto_leve" android:text="Sil."/>
+                <RadioButton android:id="@+id/v2" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp" android:button="@null"
+                    android:gravity="center" android:textSize="13.5sp" android:maxLines="1" android:textColor="@color/w_seg_txt" android:includeFontPadding="false"
+                    android:background="@drawable/w_seg_sel" android:stateListAnimator="@animator/w_aperto_leve" android:text="Baixa"/>
+                <RadioButton android:id="@+id/v3" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp" android:button="@null"
+                    android:gravity="center" android:textSize="13.5sp" android:maxLines="1" android:textColor="@color/w_seg_txt" android:includeFontPadding="false"
+                    android:background="@drawable/w_seg_sel" android:stateListAnimator="@animator/w_aperto_leve" android:text="Média"/>
+                <RadioButton android:id="@+id/v4" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp" android:button="@null"
+                    android:gravity="center" android:textSize="13.5sp" android:maxLines="1" android:textColor="@color/w_seg_txt" android:includeFontPadding="false"
+                    android:background="@drawable/w_seg_sel" android:stateListAnimator="@animator/w_aperto_leve" android:text="Alta"/>
+                <RadioButton android:id="@+id/v5" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp" android:button="@null"
+                    android:gravity="center" android:textSize="13.5sp" android:maxLines="1" android:textColor="@color/w_seg_txt" android:includeFontPadding="false"
+                    android:background="@drawable/w_seg_sel" android:stateListAnimator="@animator/w_aperto_leve" android:text="Máx"/>
+            </RadioGroup>
         </LinearLayout>
     </LinearLayout>
 </FrameLayout>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android" android:enterFadeDuration="220" android:exitFadeDuration="300">
+ <item android:state_checked="true" android:state_enabled="false"><shape><corners android:topRightRadius="5dp" android:bottomRightRadius="5dp"/><solid android:color="#45EEF2F8"/></shape></item>
+ <item android:state_checked="true"><shape><corners android:topRightRadius="5dp" android:bottomRightRadius="5dp"/><solid android:color="#FF7CC4FF"/></shape></item>
+ <item><shape><corners android:topRightRadius="5dp" android:bottomRightRadius="5dp"/><solid android:color="#00000000"/></shape></item>
+</selector>

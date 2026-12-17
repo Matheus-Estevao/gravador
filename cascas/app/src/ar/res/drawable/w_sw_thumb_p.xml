@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android" android:enterFadeDuration="250" android:exitFadeDuration="250">
+ <item android:state_checked="true"><layer-list>
+   <item><shape><size android:width="32dp" android:height="34dp"/><solid android:color="#00000000"/></shape></item>
+   <item android:left="2.0dp" android:right="2.0dp" android:top="3.0dp" android:bottom="3.0dp" android:drawable="@drawable/w_bola_on"/>
+  </layer-list></item>
+ <item><layer-list>
+   <item><shape><size android:width="32dp" android:height="34dp"/><solid android:color="#00000000"/></shape></item>
+   <item android:left="2.0dp" android:right="2.0dp" android:top="3.0dp" android:bottom="3.0dp" android:drawable="@drawable/w_bola"/>
+  </layer-list></item>
+</selector>

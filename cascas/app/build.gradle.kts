@@ -14,7 +14,7 @@ android {
     }
     flavorDimensions += "app"
     productFlavors {
-        create("ar") { applicationId = "br.mev.casca.ar" }
+        create("ar") { applicationId = "br.mev.casca.ar"; minSdk = 31 }   // widget animado usa CompoundButton/Switch em RemoteViews (API 31+)
         create("cam") { applicationId = "br.mev.casca.camera" }
         create("caixa") { applicationId = "br.mev.casca.caixa" }
         create("pc") { applicationId = "br.mev.casca.pc" }
