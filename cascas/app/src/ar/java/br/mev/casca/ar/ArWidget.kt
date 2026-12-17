@@ -48,7 +48,7 @@ class ArWidget : AppWidgetProvider() {
 
         private fun http(metodo: String, url: String, corpo: JSONObject? = null): String {
             val c = URL(url).openConnection() as HttpURLConnection
-            c.requestMethod = metodo; c.connectTimeout = 6000; c.readTimeout = 9000
+            c.requestMethod = metodo; c.connectTimeout = 4000; c.readTimeout = 9000
             if (corpo != null) {
                 c.doOutput = true; c.setRequestProperty("Content-Type", "application/json")
                 c.outputStream.use { it.write(corpo.toString().toByteArray()) }
@@ -193,14 +193,18 @@ class ArWidget : AppWidgetProvider() {
         }
         guardar(ctx, a); desenhar(ctx, a)          // mostra na hora; o motor confirma depois
         pendentes.incrementAndGet()
+        // goAsync segura a fila de broadcasts do app: solta em no máximo 1,5 s, senão um motor lento trava os próximos toques
         val p = goAsync()
+        val solto = java.util.concurrent.atomic.AtomicBoolean(false)
+        val soltar = { if (solto.compareAndSet(false, true)) p.finish() }
+        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ soltar() }, 1500)
         fila.execute {
             try {
                 val r = JSONObject(http("POST", "$BASE/$id", corpo))
                 if (pendentes.decrementAndGet() == 0 && r.optString("id") == id) { guardar(ctx, r); if (arAtual(ctx) == id) desenhar(ctx, r) }
             } catch (e: Exception) {
                 pendentes.decrementAndGet(); desenhar(ctx, cache(ctx), erro = true)
-            } finally { p.finish() }
+            } finally { soltar() }
         }
     }
 }

@@ -48,11 +48,14 @@ for pg in 1 2 3 4; do
   adb shell input swipe 950 1300 130 1300 300; sleep 2
 done
 adb exec-out screencap -p > $OUT/01-tela.png
-toque() { # toque com pressão visível: desce, segura 250 ms, solta
-  adb shell input motionevent DOWN $1 $2; sleep 0.25; adb shell input motionevent UP $1 $2; }
+toque() { adb shell input tap $1 $2; }   # motionevent separado passa de 400 ms (cada input sobe uma JVM) e vira arrastar
 rodada() { # $1 = prefixo
   P=$1
-  adb shell uiautomator dump /sdcard/d.xml; adb pull /sdcard/d.xml $OUT/d-$P.xml
+  for pg in 1 2 3 4; do
+    adb shell uiautomator dump /sdcard/d.xml; adb pull /sdcard/d.xml $OUT/d-$P.xml
+    grep -q "$PKG:id/raiz" $OUT/d-$P.xml && break
+    adb shell input swipe 950 1300 130 1300 300; sleep 2
+  done
   adb exec-out screencap -p > $OUT/$P-0-inicio.png
   adb shell "screenrecord --time-limit 60 --bit-rate 12000000 /sdcard/$P.mp4" & REC=$!
   sleep 2
