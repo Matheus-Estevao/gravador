@@ -27,7 +27,7 @@ jobs:
           echo "$KS_B64" | base64 -d > $RUNNER_TEMP/g.jks
           BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
           mkdir -p $RUNNER_TEMP/out
-          for f in ar cam caixa pc ia; do
+          for f in ar cam caixa pc ia mapa; do
             $BT/zipalign -f 4 cascas/app/build/outputs/apk/$f/release/app-$f-release-unsigned.apk $RUNNER_TEMP/a.apk
             $BT/apksigner sign --ks $RUNNER_TEMP/g.jks --ks-key-alias gravador --ks-pass env:KS_PASS --key-pass env:KS_PASS --out $RUNNER_TEMP/out/$f.apk $RUNNER_TEMP/a.apk
             $BT/apksigner verify $RUNNER_TEMP/out/$f.apk

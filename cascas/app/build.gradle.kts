@@ -19,6 +19,7 @@ android {
         create("caixa") { applicationId = "br.mev.casca.caixa" }
         create("pc") { applicationId = "br.mev.casca.pc" }
         create("ia") { applicationId = "br.mev.casca.ia" }   // IA local: pagina dentro do APK (assets), sem servidor
+        create("mapa") { applicationId = "br.mev.casca.mapa" }   // Equipe Brian: vitrine da equipe, pagina dentro do APK
     }
     buildTypes { release { isMinifyEnabled = false } }
     compileOptions {
