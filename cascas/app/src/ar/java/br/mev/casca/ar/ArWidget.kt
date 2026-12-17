@@ -6,34 +6,36 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.os.Bundle
+import android.view.View
 import android.widget.RemoteViews
 import br.mev.casca.R
+import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
 
-// Widget do ar do QUARTO (sempre Frio): 3 favoritos, liga/desliga, − alvo +, ventilador.
-// Fala com o mesmo motor do painel (motor.py no PC) pela Tailscale.
+// Widget do ar (vidro): toque no ícone troca Quarto <-> Sala; chave liga/desliga; barra de temperatura
+// com − e +; 3 favoritos; ventilador. Fala com o motor do painel (motor.py no PC) pela Tailscale.
 class ArWidget : AppWidgetProvider() {
     companion object {
         const val BASE = "https://servidor.tail3d095b.ts.net:8443/api"
-        const val AR = "quarto"
         const val ACAO = "br.mev.casca.ar.WIDGET"
         private val fila = Executors.newSingleThreadExecutor()
         private val pendentes = AtomicInteger(0)
         private val VENTS = listOf("1", "SILENT", "LOW", "MEDIUM", "HIGH", "MAX")
         private val VCURTO = mapOf("1" to "1%", "SILENT" to "Sil.", "LOW" to "Baixa", "MEDIUM" to "Média", "HIGH" to "Alta", "MAX" to "Máx", "AUTO" to "Auto")
+        private val MODOS = mapOf("COOL" to "Frio", "DRY" to "Secar", "FAN_ONLY" to "Ventilar", "AUTO" to "Auto", "HEAT" to "Quente")
         private val FAV = intArrayOf(R.id.fav0, R.id.fav1, R.id.fav2)
         private val SEG = intArrayOf(R.id.v0, R.id.v1, R.id.v2, R.id.v3, R.id.v4, R.id.v5)
 
-        fun atualizarTodos(ctx: Context) = ler(ctx)
-
         private fun prefs(ctx: Context) = ctx.getSharedPreferences("widget_ar", Context.MODE_PRIVATE)
-        private fun cache(ctx: Context): JSONObject? =
-            prefs(ctx).getString("estado", null)?.let { runCatching { JSONObject(it) }.getOrNull() }
-        private fun guardar(ctx: Context, a: JSONObject) = prefs(ctx).edit().putString("estado", a.toString()).apply()
+        private fun arAtual(ctx: Context) = prefs(ctx).getString("ar", "quarto") ?: "quarto"
+        private fun cache(ctx: Context, id: String = arAtual(ctx)): JSONObject? =
+            prefs(ctx).getString("estado_$id", null)?.let { runCatching { JSONObject(it) }.getOrNull() }
+        private fun guardar(ctx: Context, a: JSONObject) = prefs(ctx).edit().putString("estado_${a.optString("id")}", a.toString()).apply()
 
         private fun http(metodo: String, url: String, corpo: JSONObject? = null): String {
             val c = URL(url).openConnection() as HttpURLConnection
@@ -49,8 +51,9 @@ class ArWidget : AppWidgetProvider() {
         private fun ler(ctx: Context) {
             fila.execute {
                 try {
-                    val l = org.json.JSONArray(http("GET", "$BASE/estado"))
-                    for (i in 0 until l.length()) { val a = l.getJSONObject(i); if (a.optString("id") == AR) { guardar(ctx, a); desenhar(ctx, a) } }
+                    val l = JSONArray(http("GET", "$BASE/estado"))
+                    for (i in 0 until l.length()) guardar(ctx, l.getJSONObject(i))
+                    desenhar(ctx, cache(ctx))
                 } catch (e: Exception) { desenhar(ctx, cache(ctx), erro = true) }
             }
         }
@@ -64,20 +67,37 @@ class ArWidget : AppWidgetProvider() {
         private fun fmt(d: Double) = String.format(java.util.Locale("pt", "BR"), "%.1f", d)
 
         fun desenhar(ctx: Context, a: JSONObject?, erro: Boolean = false) {
+            val id = arAtual(ctx)
             val v = RemoteViews(ctx.packageName, R.layout.ar_widget)
             val lig = a?.optBoolean("ligado") == true
             val alvo = a?.optDouble("alvo", Double.NaN) ?: Double.NaN
             val vent = a?.optString("vent") ?: ""
-            v.setTextViewText(R.id.temp, if (alvo.isNaN()) "--°" else "${Math.round(alvo)}°")
+            val modo = a?.optString("modo") ?: "COOL"
+
+            v.setTextViewText(R.id.titulo, if (id == "sala") "Sala" else "Quarto")
+            v.setTextViewText(R.id.outro, if (id == "sala") "⇄ Quarto" else "⇄ Sala")
             val dentro = a?.optDouble("interna", Double.NaN) ?: Double.NaN
-            val estado = when { erro -> "Sem contato"; a == null -> "Carregando"; lig -> "Frio"; else -> "Desligado" }
+            val estado = when { erro -> "Sem contato"; a == null -> "Carregando"; lig -> MODOS[modo] ?: modo; else -> "Desligado" }
             v.setTextViewText(R.id.sub, if (dentro.isNaN()) estado else "$estado · ${fmt(dentro)}° dentro")
-            v.setTextColor(R.id.temp, if (lig || a == null) 0xFFF1F4F9.toInt() else 0xFF6E7787.toInt())
-            v.setInt(R.id.pw, "setBackgroundResource", if (lig) R.drawable.w_chave_trilho_on else R.drawable.w_chave_trilho)
-            v.setViewVisibility(R.id.bola_on, if (lig) android.view.View.VISIBLE else android.view.View.GONE)
-            v.setViewVisibility(R.id.bola_off, if (lig) android.view.View.GONE else android.view.View.VISIBLE)
-            v.setInt(R.id.ic_fundo, "setBackgroundResource", if (lig) R.drawable.w_icone_fundo else R.drawable.w_icone_fundo_off)
+
+            // chave
+            v.setViewVisibility(R.id.luz, if (lig) View.VISIBLE else View.GONE)
+            v.setViewVisibility(R.id.bola_on, if (lig) View.VISIBLE else View.GONE)
+            v.setViewVisibility(R.id.bola_off, if (lig) View.GONE else View.VISIBLE)
+            v.setInt(R.id.ic_fundo, "setBackgroundResource", if (lig) R.drawable.w_icone else R.drawable.w_icone_off)
             v.setImageViewResource(R.id.ic, if (lig) R.drawable.w_ic_split else R.drawable.w_ic_split_off)
+
+            // barra de temperatura (min..max do aparelho)
+            val mn = a?.optDouble("min", 16.0) ?: 16.0
+            val mx = a?.optDouble("max", 30.0) ?: 30.0
+            val p = if (alvo.isNaN()) 0.5f else ((alvo - mn) / (mx - mn)).coerceIn(0.0, 1.0).toFloat()
+            v.setTextViewText(R.id.temp, if (alvo.isNaN()) "--°" else "${Math.round(alvo)}°")
+            v.setTextColor(R.id.temp, if (lig || a == null) 0xFFEEF2F8.toInt() else 0xFF7C8596.toInt())
+            val w1 = maxOf(p, 0.001f); val w2 = maxOf(1f - p, 0.001f)
+            v.setViewLayoutWeight(R.id.cheio, w1); v.setViewLayoutWeight(R.id.vazio, w2)
+            v.setViewLayoutWeight(R.id.esq, w1); v.setViewLayoutWeight(R.id.dir, w2)
+            v.setViewVisibility(R.id.cheio, if (lig) View.VISIBLE else View.INVISIBLE)
+            v.setInt(R.id.bolinha, "setImageAlpha", if (lig) 255 else 110)
 
             val favs = a?.optJSONArray("favoritos")
             for (i in 0..2) {
@@ -85,36 +105,44 @@ class ArWidget : AppWidgetProvider() {
                 val fv = f?.optString("vent") ?: ""
                 v.setTextViewText(FAV[i], if (f == null) "—" else "${Math.round(f.optDouble("alvo"))}° · ${VCURTO[fv] ?: fv}")
                 val bate = f != null && lig && Math.round(f.optDouble("alvo")) == Math.round(alvo) &&
-                        f.optString("modo") == a?.optString("modo") && fv == vent
+                        f.optString("modo") == modo && fv == vent
                 v.setInt(FAV[i], "setBackgroundResource", if (bate) R.drawable.w_seg_on else R.drawable.w_seg_off)
-                v.setTextColor(FAV[i], if (bate) 0xFFFFFFFF.toInt() else 0xFF9AA3B2.toInt())
+                v.setTextColor(FAV[i], if (bate) 0xFFFFFFFF.toInt() else 0xB3EEF2F8.toInt())
                 v.setOnClickPendingIntent(FAV[i], pi(ctx, "fav", 10 + i) { it.putExtra("n", i) })
             }
             for ((k, val_) in VENTS.withIndex()) {
                 val sel = lig && vent == val_
                 v.setInt(SEG[k], "setBackgroundResource", if (sel) R.drawable.w_seg_on else R.drawable.w_seg_off)
-                v.setTextColor(SEG[k], if (sel) 0xFFFFFFFF.toInt() else 0xFF9AA3B2.toInt())
+                v.setTextColor(SEG[k], if (sel) 0xFFFFFFFF.toInt() else 0xB3EEF2F8.toInt())
                 v.setOnClickPendingIntent(SEG[k], pi(ctx, "vent", 20 + k) { it.putExtra("v", val_) })
             }
+            v.setOnClickPendingIntent(R.id.ic_fundo, pi(ctx, "trocar", 5))
             v.setOnClickPendingIntent(R.id.pw, pi(ctx, "power", 1))
             v.setOnClickPendingIntent(R.id.menos, pi(ctx, "menos", 2))
             v.setOnClickPendingIntent(R.id.mais, pi(ctx, "mais", 3))
             v.setOnClickPendingIntent(R.id.centro, pi(ctx, "ler", 4))
-            val m = AppWidgetManager.getInstance(ctx)
-            m.updateAppWidget(ComponentName(ctx, ArWidget::class.java), v)
+            AppWidgetManager.getInstance(ctx).updateAppWidget(ComponentName(ctx, ArWidget::class.java), v)
         }
     }
 
-    override fun onUpdate(ctx: Context, m: AppWidgetManager, ids: IntArray) {
-        desenhar(ctx, cache(ctx)); ler(ctx)
-    }
+    override fun onUpdate(ctx: Context, m: AppWidgetManager, ids: IntArray) { desenhar(ctx, cache(ctx)); ler(ctx) }
+
+    // Samsung: ao redimensionar, reaplica o layout (senão fica com a largura antiga e corta a borda)
+    override fun onAppWidgetOptionsChanged(ctx: Context, m: AppWidgetManager, id: Int, o: Bundle) { desenhar(ctx, cache(ctx)) }
 
     override fun onReceive(ctx: Context, i: Intent) {
         super.onReceive(ctx, i)
         if (i.action != ACAO) return
         val op = i.getStringExtra("op") ?: return
-        if (op == "ler") { ler(ctx); return }
-        val a = cache(ctx) ?: JSONObject()
+        when (op) {
+            "ler" -> { ler(ctx); return }
+            "trocar" -> {
+                prefs(ctx).edit().putString("ar", if (arAtual(ctx) == "sala") "quarto" else "sala").apply()
+                desenhar(ctx, cache(ctx)); ler(ctx); return
+            }
+        }
+        val id = arAtual(ctx)
+        val a = cache(ctx) ?: JSONObject().put("id", id)
         val corpo = JSONObject()
         when (op) {
             "fav" -> {
@@ -139,8 +167,8 @@ class ArWidget : AppWidgetProvider() {
         val p = goAsync()
         fila.execute {
             try {
-                val r = JSONObject(http("POST", "$BASE/$AR", corpo))
-                if (pendentes.decrementAndGet() == 0 && r.optString("id") == AR) { guardar(ctx, r); desenhar(ctx, r) }
+                val r = JSONObject(http("POST", "$BASE/$id", corpo))
+                if (pendentes.decrementAndGet() == 0 && r.optString("id") == id) { guardar(ctx, r); if (arAtual(ctx) == id) desenhar(ctx, r) }
             } catch (e: Exception) {
                 pendentes.decrementAndGet(); desenhar(ctx, cache(ctx), erro = true)
             } finally { p.finish() }
