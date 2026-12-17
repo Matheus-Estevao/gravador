@@ -30,6 +30,8 @@ class ArWidget : AppWidgetProvider() {
         private val MODOS = mapOf("COOL" to "Frio", "DRY" to "Secar", "FAN_ONLY" to "Ventilar", "AUTO" to "Auto", "HEAT" to "Quente")
         private val FAV = intArrayOf(R.id.fav0, R.id.fav1, R.id.fav2)
         private val SEG = intArrayOf(R.id.v0, R.id.v1, R.id.v2, R.id.v3, R.id.v4, R.id.v5)
+        private val BAR = intArrayOf(R.id.b0, R.id.b1, R.id.b2, R.id.b3, R.id.b4, R.id.b5, R.id.b6, R.id.b7, R.id.b8, R.id.b9, R.id.b10, R.id.b11, R.id.b12, R.id.b13, R.id.b14)
+        private val KNOB = intArrayOf(R.id.k0, R.id.k1, R.id.k2, R.id.k3, R.id.k4, R.id.k5, R.id.k6, R.id.k7, R.id.k8, R.id.k9, R.id.k10, R.id.k11, R.id.k12, R.id.k13, R.id.k14)
 
         private fun prefs(ctx: Context) = ctx.getSharedPreferences("widget_ar", Context.MODE_PRIVATE)
         private fun arAtual(ctx: Context) = prefs(ctx).getString("ar", "quarto") ?: "quarto"
@@ -90,16 +92,16 @@ class ArWidget : AppWidgetProvider() {
             // barra de temperatura (min..max do aparelho)
             val mn = a?.optDouble("min", 16.0) ?: 16.0
             val mx = a?.optDouble("max", 30.0) ?: 30.0
-            val p = if (alvo.isNaN()) 0.5f else ((alvo - mn) / (mx - mn)).coerceIn(0.0, 1.0).toFloat()
             v.setTextViewText(R.id.temp, if (alvo.isNaN()) "--°" else "${Math.round(alvo)}°")
             v.setTextColor(R.id.temp, if (lig || a == null) 0xFFEEF2F8.toInt() else 0xFF7C8596.toInt())
-            val w1 = maxOf(p, 0.001f); val w2 = maxOf(1f - p, 0.001f)
-            if (android.os.Build.VERSION.SDK_INT >= 31) {
-                v.setViewLayoutWeight(R.id.cheio, w1); v.setViewLayoutWeight(R.id.vazio, w2)
-                v.setViewLayoutWeight(R.id.esq, w1); v.setViewLayoutWeight(R.id.dir, w2)
+            val idx = if (alvo.isNaN()) -1 else ((Math.round(alvo) - mn.toLong()) * 14 / maxOf(1L, mx.toLong() - mn.toLong())).toInt().coerceIn(0, 14)
+            for (k in 0..14) {
+                val luz = lig && k <= idx
+                val base = when (k) { 0 -> "ini"; 14 -> "fim"; else -> "meio" }
+                v.setImageViewResource(BAR[k], ctx.resources.getIdentifier("w_barra_${base}${if (luz) "_luz" else ""}", "drawable", ctx.packageName))
+                v.setViewVisibility(KNOB[k], if (k == idx) View.VISIBLE else View.GONE)
+                v.setInt(KNOB[k], "setImageAlpha", if (lig) 255 else 110)
             }
-            v.setViewVisibility(R.id.cheio, if (lig) View.VISIBLE else View.INVISIBLE)
-            v.setInt(R.id.bolinha, "setImageAlpha", if (lig) 255 else 110)
 
             val favs = a?.optJSONArray("favoritos")
             for (i in 0..2) {
