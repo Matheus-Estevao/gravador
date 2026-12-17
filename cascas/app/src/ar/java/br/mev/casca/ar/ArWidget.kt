@@ -94,8 +94,10 @@ class ArWidget : AppWidgetProvider() {
             v.setTextViewText(R.id.temp, if (alvo.isNaN()) "--°" else "${Math.round(alvo)}°")
             v.setTextColor(R.id.temp, if (lig || a == null) 0xFFEEF2F8.toInt() else 0xFF7C8596.toInt())
             val w1 = maxOf(p, 0.001f); val w2 = maxOf(1f - p, 0.001f)
-            v.setViewLayoutWeight(R.id.cheio, w1); v.setViewLayoutWeight(R.id.vazio, w2)
-            v.setViewLayoutWeight(R.id.esq, w1); v.setViewLayoutWeight(R.id.dir, w2)
+            if (android.os.Build.VERSION.SDK_INT >= 31) {
+                v.setViewLayoutWeight(R.id.cheio, w1); v.setViewLayoutWeight(R.id.vazio, w2)
+                v.setViewLayoutWeight(R.id.esq, w1); v.setViewLayoutWeight(R.id.dir, w2)
+            }
             v.setViewVisibility(R.id.cheio, if (lig) View.VISIBLE else View.INVISIBLE)
             v.setInt(R.id.bolinha, "setImageAlpha", if (lig) 255 else 110)
 
