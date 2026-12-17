@@ -96,6 +96,8 @@ class ArWidget : AppWidgetProvider() {
             AppWidgetManager.getInstance(ctx).updateAppWidget(ComponentName(ctx, ArWidget::class.java), rv)
         }
 
+        fun preencherPublico(ctx: Context, v: RemoteViews) { preencher(ctx, v, cache(ctx), false, 0, 0) }
+
         private fun preencher(ctx: Context, v: RemoteViews, a: JSONObject?, erro: Boolean, lt: Int, ln: Int): RemoteViews {
             val id = arAtual(ctx)
             val lig = a?.optBoolean("ligado") == true
@@ -152,6 +154,27 @@ class ArWidget : AppWidgetProvider() {
             v.setOnClickPendingIntent(R.id.mais, pi(ctx, "mais", 3))
             v.setOnClickPendingIntent(R.id.centro, pi(ctx, "ler", 4))
             return v
+        }
+    }
+
+    // Diagnóstico: aplica os layouts no próprio app (mesmo framework do launcher) e devolve o erro, se houver
+    object Prova {
+        fun rodar(ctx: Context, pai: android.view.ViewGroup): String {
+            val sb = StringBuilder()
+            for ((nome, lay) in listOf("grande" to R.layout.ar_widget, "compacto" to R.layout.ar_widget_2)) {
+                for (cheio in listOf(false, true)) {
+                    try {
+                        val rv = RemoteViews(ctx.packageName, lay)
+                        if (cheio) preencherPublico(ctx, rv)
+                        val v = rv.apply(ctx, pai); pai.addView(v, android.view.ViewGroup.LayoutParams(-1, 600))
+                        sb.append("$nome cheio=$cheio OK\n")
+                    } catch (e: Throwable) {
+                        android.util.Log.e("ProvaWidget", "$nome cheio=$cheio", e)
+                        var c: Throwable? = e; while (c != null) { sb.append("$nome cheio=$cheio ${c.javaClass.name}: ${c.message}\n"); c = c.cause }
+                    }
+                }
+            }
+            android.util.Log.i("ProvaWidget", sb.toString()); return sb.toString()
         }
     }
 

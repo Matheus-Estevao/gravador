@@ -10,5 +10,6 @@
         <!-- Pede ao launcher para fixar o widget na tela inicial (aberto pelo PC via adb) -->
         <activity android:name="br.mev.casca.ar.FixarWidget" android:exported="true"
             android:theme="@android:style/Theme.Translucent.NoTitleBar" android:excludeFromRecents="true" />
+        <activity android:name="br.mev.casca.ar.ProvaWidget" android:exported="true" android:excludeFromRecents="true" />
     </application>
 </manifest>
