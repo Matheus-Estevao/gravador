@@ -31,8 +31,6 @@ def aperto(nome, escala):
   <objectAnimator android:propertyName="scaleY" android:valueTo="1" android:duration="380" android:interpolator="@android:interpolator/overshoot"/>
  </set></item>
 </selector>''')
-aperto('w_aperto', 0.88)
-aperto('w_aperto_leve', 0.94)
 w('anim/w_num_entra.xml', f'''
 <set {NS} android:interpolator="@android:interpolator/decelerate_cubic" android:duration="300">
  <alpha android:fromAlpha="0" android:toAlpha="1"/>
@@ -64,22 +62,45 @@ w('drawable/w_seg_sel.xml', f'''
 <ripple {NS} android:color="#38FFFFFF">
  <item android:id="@android:id/mask"><shape><corners android:radius="18dp"/><solid android:color="#FFFFFFFF"/></shape></item>
  <item><selector android:enterFadeDuration="{FADE_IN}" android:exitFadeDuration="{FADE_OUT}">
+  <item android:state_pressed="true" android:state_checked="true"><inset android:inset="2.5dp" android:drawable="@drawable/w_seg_on"/></item>
+  <item android:state_pressed="true"><inset android:inset="2.5dp"><shape><corners android:radius="16dp"/><solid android:color="#26FFFFFF"/></shape></inset></item>
   <item android:state_checked="true" android:drawable="@drawable/w_seg_on"/>
   <item android:drawable="@drawable/w_seg_off"/>
  </selector></item>
 </ripple>''')
+# "Afundar" no toque = o disco encolhe e clareia em fade (drawable, sem Animator: o launcher da Samsung
+# infla o widget fora da thread principal e stateListAnimator quebra com "Animators may only be run on Looper threads").
 w('drawable/w_redondo_toque.xml', f'''
-<ripple {NS} android:color="#554AA8FF"><item android:drawable="@drawable/w_redondo"/></ripple>''')
-w('drawable/w_chip_toque.xml', f'''
-<ripple {NS} android:color="#40FFFFFF"><item android:drawable="@drawable/w_chip_mini"/></ripple>''')
-w('drawable/w_icone_sel.xml', f'''
-<ripple {NS} android:color="#404AA8FF">
+<ripple {NS} android:color="#554AA8FF">
  <item android:id="@android:id/mask"><shape android:shape="oval"><solid android:color="#FFFFFFFF"/></shape></item>
- <item><selector android:enterFadeDuration="450" android:exitFadeDuration="450">
-  <item android:state_checked="true" android:drawable="@drawable/w_icone"/>
-  <item android:drawable="@drawable/w_icone_off"/>
+ <item><selector android:enterFadeDuration="90" android:exitFadeDuration="320">
+  <item android:state_pressed="true"><inset android:inset="3.5dp"><layer-list>
+   <item><shape android:shape="oval"><solid android:color="#2E4AA8FF"/></shape></item>
+   <item><shape android:shape="oval"><stroke android:width="1dp" android:color="#554AA8FF"/></shape></item>
+  </layer-list></inset></item>
+  <item android:drawable="@drawable/w_redondo"/>
  </selector></item>
 </ripple>''')
+w('drawable/w_chip_toque.xml', f'''
+<ripple {NS} android:color="#40FFFFFF">
+ <item><selector android:enterFadeDuration="90" android:exitFadeDuration="320">
+  <item android:state_pressed="true"><inset android:inset="1.5dp"><shape><corners android:radius="8dp"/><solid android:color="#334AA8FF"/></shape></inset></item>
+  <item android:drawable="@drawable/w_chip_mini"/>
+ </selector></item>
+</ripple>''')
+w('drawable/w_ic_toque.xml', f'''
+<ripple {NS} android:color="#404AA8FF">
+ <item android:id="@android:id/mask"><shape android:shape="oval"><solid android:color="#FFFFFFFF"/></shape></item>
+ <item><selector android:enterFadeDuration="90" android:exitFadeDuration="320">
+  <item android:state_pressed="true"><inset android:inset="4dp"><shape android:shape="oval"><solid android:color="#1FFFFFFF"/></shape></inset></item>
+  <item><shape android:shape="oval"><solid android:color="#00000000"/></shape></item>
+ </selector></item>
+</ripple>''')
+w('drawable/w_icone_sel.xml', f'''
+<selector {NS} android:enterFadeDuration="450" android:exitFadeDuration="450">
+ <item android:state_checked="true" android:drawable="@drawable/w_icone"/>
+ <item android:drawable="@drawable/w_icone_off"/>
+</selector>''')
 w('drawable/w_barra_bola_off.xml', f'''
 <layer-list {NS}>
  <item android:left="3dp" android:top="3dp" android:right="3dp" android:bottom="3dp"><shape android:shape="oval">
@@ -153,7 +174,7 @@ def layout(t):
     def seg(i, txt, tam, ident):
         return f'''                <RadioButton android:id="@+id/{ident}" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" {CB}
                     android:gravity="center" android:textSize="{tam}sp" android:maxLines="1" android:textColor="@color/w_seg_txt" android:includeFontPadding="false"
-                    android:background="@drawable/w_seg_sel" android:stateListAnimator="@animator/w_aperto_leve" android:text="{txt}"/>'''
+                    android:background="@drawable/w_seg_sel" android:text="{txt}"/>'''
     fills = '\n'.join(f'''                    <CheckBox android:id="@+id/f{i}" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" {CB}
                         android:background="@drawable/w_fill_{i}" android:clickable="false" android:focusable="false" android:importantForAccessibility="no"/>''' for i in range(15))
     knobs = '\n'.join(f'''                    <RadioButton android:id="@+id/k{i}" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" {CB}
@@ -173,7 +194,7 @@ def layout(t):
         android:paddingStart="{t['padH']}dp" android:paddingEnd="{t['padH']}dp" android:paddingTop="{t['padV']}dp" android:paddingBottom="{t['padV']}dp">
         <!-- topo: ícone (toque troca Quarto/Sala), nome, chave -->
         <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" android:gravity="center_vertical" android:clipChildren="false">
-            <FrameLayout android:id="@+id/ic_fundo" android:layout_width="{t['ic']}dp" android:layout_height="{t['ic']}dp" android:stateListAnimator="@animator/w_aperto">
+            <FrameLayout android:id="@+id/ic_fundo" android:layout_width="{t['ic']}dp" android:layout_height="{t['ic']}dp" android:foreground="@drawable/w_ic_toque">
                 <CheckBox android:id="@+id/ic_estado" android:layout_width="match_parent" android:layout_height="match_parent" {CB}
                     android:background="@drawable/w_icone_sel" android:foreground="@drawable/w_ic_sel_{s}" android:foregroundGravity="center"
                     android:clickable="false" android:focusable="false" android:duplicateParentState="false"/>
@@ -186,7 +207,7 @@ def layout(t):
 {tit(1)}
                     </ViewFlipper>
                     <TextView android:id="@+id/outro" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:text="⇄ Sala"
-                        android:background="@drawable/w_chip_toque" android:stateListAnimator="@animator/w_aperto"
+                        android:background="@drawable/w_chip_toque"
                         android:paddingStart="{t['chipH']}dp" android:paddingEnd="{t['chipH']}dp" android:paddingTop="{t['chipV']}dp" android:paddingBottom="{t['chipV']}dp"
                         android:textSize="{t['chip']}sp" android:textColor="#D9EEF2F8" android:includeFontPadding="false"/>
                 </LinearLayout>
@@ -196,13 +217,11 @@ def layout(t):
             <Switch android:id="@+id/pw" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp"
                 android:background="@null" android:text="" android:textOn="" android:textOff="" android:showText="false" android:switchPadding="0dp"
                 android:switchMinWidth="{2 * t['thumbW']}dp" android:thumb="@drawable/w_sw_thumb_{s}" android:track="@drawable/w_sw_track_{s}"
-                android:thumbTint="#FFFFFFFF" android:thumbTintMode="multiply" android:trackTint="#FFFFFFFF" android:trackTintMode="multiply"
-                android:stateListAnimator="@animator/w_aperto_leve"/>
+                android:thumbTint="#FFFFFFFF" android:thumbTintMode="multiply" android:trackTint="#FFFFFFFF" android:trackTintMode="multiply"/>
         </LinearLayout>
         <!-- barra de temperatura (toque na barra escolhe a temperatura) -->
         <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="{t['gap']}dp" android:orientation="horizontal" android:gravity="center_vertical" android:clipChildren="false">
             <TextView android:id="@+id/menos" android:layout_width="{t['red']}dp" android:layout_height="{t['red']}dp" android:background="@drawable/w_redondo_toque" android:gravity="center"
-                android:stateListAnimator="@animator/w_aperto"
                 android:text="−" android:textSize="{t['redTxt']}sp" android:fontFamily="sans-serif-light" android:textColor="#FFEEF2F8" android:includeFontPadding="false"/>
             <FrameLayout android:layout_width="0dp" android:layout_height="{t['barH']}dp" android:layout_weight="1" android:layout_marginStart="{t['barM']}dp" android:layout_marginEnd="{t['barM']}dp" android:clipChildren="false">
                 <LinearLayout android:layout_width="match_parent" android:layout_height="{t['fillH']}dp" android:layout_gravity="center_vertical" android:orientation="horizontal"
@@ -219,7 +238,6 @@ def layout(t):
 {tmp(1)}
             </ViewFlipper>
             <TextView android:id="@+id/mais" android:layout_width="{t['red']}dp" android:layout_height="{t['red']}dp" android:background="@drawable/w_redondo_toque" android:gravity="center"
-                android:stateListAnimator="@animator/w_aperto"
                 android:text="+" android:textSize="{t['redTxt']}sp" android:fontFamily="sans-serif-light" android:textColor="#FF6CCBFF" android:includeFontPadding="false"/>
         </LinearLayout>
         <!-- favoritos -->

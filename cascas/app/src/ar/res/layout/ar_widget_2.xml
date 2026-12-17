@@ -7,7 +7,7 @@
         android:paddingStart="11dp" android:paddingEnd="11dp" android:paddingTop="9dp" android:paddingBottom="9dp">
         <!-- topo: ícone (toque troca Quarto/Sala), nome, chave -->
         <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" android:gravity="center_vertical" android:clipChildren="false">
-            <FrameLayout android:id="@+id/ic_fundo" android:layout_width="44dp" android:layout_height="44dp" android:stateListAnimator="@animator/w_aperto">
+            <FrameLayout android:id="@+id/ic_fundo" android:layout_width="44dp" android:layout_height="44dp" android:foreground="@drawable/w_ic_toque">
                 <CheckBox android:id="@+id/ic_estado" android:layout_width="match_parent" android:layout_height="match_parent" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp" android:button="@null"
                     android:background="@drawable/w_icone_sel" android:foreground="@drawable/w_ic_sel_p" android:foregroundGravity="center"
                     android:clickable="false" android:focusable="false" android:duplicateParentState="false"/>
@@ -22,7 +22,7 @@
                             android:textSize="15.5sp" android:fontFamily="sans-serif-medium" android:textColor="#FFEEF2F8" android:includeFontPadding="false"/>
                     </ViewFlipper>
                     <TextView android:id="@+id/outro" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:text="⇄ Sala"
-                        android:background="@drawable/w_chip_toque" android:stateListAnimator="@animator/w_aperto"
+                        android:background="@drawable/w_chip_toque"
                         android:paddingStart="9dp" android:paddingEnd="9dp" android:paddingTop="5dp" android:paddingBottom="5dp"
                         android:textSize="10.5sp" android:textColor="#D9EEF2F8" android:includeFontPadding="false"/>
                 </LinearLayout>
@@ -32,13 +32,11 @@
             <Switch android:id="@+id/pw" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp"
                 android:background="@null" android:text="" android:textOn="" android:textOff="" android:showText="false" android:switchPadding="0dp"
                 android:switchMinWidth="64dp" android:thumb="@drawable/w_sw_thumb_p" android:track="@drawable/w_sw_track_p"
-                android:thumbTint="#FFFFFFFF" android:thumbTintMode="multiply" android:trackTint="#FFFFFFFF" android:trackTintMode="multiply"
-                android:stateListAnimator="@animator/w_aperto_leve"/>
+                android:thumbTint="#FFFFFFFF" android:thumbTintMode="multiply" android:trackTint="#FFFFFFFF" android:trackTintMode="multiply"/>
         </LinearLayout>
         <!-- barra de temperatura (toque na barra escolhe a temperatura) -->
         <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="5dp" android:orientation="horizontal" android:gravity="center_vertical" android:clipChildren="false">
             <TextView android:id="@+id/menos" android:layout_width="40dp" android:layout_height="40dp" android:background="@drawable/w_redondo_toque" android:gravity="center"
-                android:stateListAnimator="@animator/w_aperto"
                 android:text="−" android:textSize="22sp" android:fontFamily="sans-serif-light" android:textColor="#FFEEF2F8" android:includeFontPadding="false"/>
             <FrameLayout android:layout_width="0dp" android:layout_height="22dp" android:layout_weight="1" android:layout_marginStart="9dp" android:layout_marginEnd="9dp" android:clipChildren="false">
                 <LinearLayout android:layout_width="match_parent" android:layout_height="7dp" android:layout_gravity="center_vertical" android:orientation="horizontal"
@@ -115,7 +113,6 @@
                     android:textSize="18sp" android:fontFamily="sans-serif-medium" android:textColor="#FFEEF2F8" android:includeFontPadding="false" android:text="--°"/>
             </ViewFlipper>
             <TextView android:id="@+id/mais" android:layout_width="40dp" android:layout_height="40dp" android:background="@drawable/w_redondo_toque" android:gravity="center"
-                android:stateListAnimator="@animator/w_aperto"
                 android:text="+" android:textSize="22sp" android:fontFamily="sans-serif-light" android:textColor="#FF6CCBFF" android:includeFontPadding="false"/>
         </LinearLayout>
         <!-- favoritos -->
@@ -125,13 +122,13 @@
                 android:background="@drawable/w_trilho" android:padding="3dp">
                 <RadioButton android:id="@+id/fav0" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp" android:button="@null"
                     android:gravity="center" android:textSize="12.5sp" android:maxLines="1" android:textColor="@color/w_seg_txt" android:includeFontPadding="false"
-                    android:background="@drawable/w_seg_sel" android:stateListAnimator="@animator/w_aperto_leve" android:text="--°"/>
+                    android:background="@drawable/w_seg_sel" android:text="--°"/>
                 <RadioButton android:id="@+id/fav1" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp" android:button="@null"
                     android:gravity="center" android:textSize="12.5sp" android:maxLines="1" android:textColor="@color/w_seg_txt" android:includeFontPadding="false"
-                    android:background="@drawable/w_seg_sel" android:stateListAnimator="@animator/w_aperto_leve" android:text="--°"/>
+                    android:background="@drawable/w_seg_sel" android:text="--°"/>
                 <RadioButton android:id="@+id/fav2" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp" android:button="@null"
                     android:gravity="center" android:textSize="12.5sp" android:maxLines="1" android:textColor="@color/w_seg_txt" android:includeFontPadding="false"
-                    android:background="@drawable/w_seg_sel" android:stateListAnimator="@animator/w_aperto_leve" android:text="--°"/>
+                    android:background="@drawable/w_seg_sel" android:text="--°"/>
             </LinearLayout>
         </LinearLayout>
         <!-- ventilador -->
@@ -141,22 +138,22 @@
                 android:background="@drawable/w_trilho" android:padding="3dp">
                 <RadioButton android:id="@+id/v0" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp" android:button="@null"
                     android:gravity="center" android:textSize="11.5sp" android:maxLines="1" android:textColor="@color/w_seg_txt" android:includeFontPadding="false"
-                    android:background="@drawable/w_seg_sel" android:stateListAnimator="@animator/w_aperto_leve" android:text="1%"/>
+                    android:background="@drawable/w_seg_sel" android:text="1%"/>
                 <RadioButton android:id="@+id/v1" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp" android:button="@null"
                     android:gravity="center" android:textSize="11.5sp" android:maxLines="1" android:textColor="@color/w_seg_txt" android:includeFontPadding="false"
-                    android:background="@drawable/w_seg_sel" android:stateListAnimator="@animator/w_aperto_leve" android:text="Sil."/>
+                    android:background="@drawable/w_seg_sel" android:text="Sil."/>
                 <RadioButton android:id="@+id/v2" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp" android:button="@null"
                     android:gravity="center" android:textSize="11.5sp" android:maxLines="1" android:textColor="@color/w_seg_txt" android:includeFontPadding="false"
-                    android:background="@drawable/w_seg_sel" android:stateListAnimator="@animator/w_aperto_leve" android:text="Baixa"/>
+                    android:background="@drawable/w_seg_sel" android:text="Baixa"/>
                 <RadioButton android:id="@+id/v3" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp" android:button="@null"
                     android:gravity="center" android:textSize="11.5sp" android:maxLines="1" android:textColor="@color/w_seg_txt" android:includeFontPadding="false"
-                    android:background="@drawable/w_seg_sel" android:stateListAnimator="@animator/w_aperto_leve" android:text="Média"/>
+                    android:background="@drawable/w_seg_sel" android:text="Média"/>
                 <RadioButton android:id="@+id/v4" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp" android:button="@null"
                     android:gravity="center" android:textSize="11.5sp" android:maxLines="1" android:textColor="@color/w_seg_txt" android:includeFontPadding="false"
-                    android:background="@drawable/w_seg_sel" android:stateListAnimator="@animator/w_aperto_leve" android:text="Alta"/>
+                    android:background="@drawable/w_seg_sel" android:text="Alta"/>
                 <RadioButton android:id="@+id/v5" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp" android:button="@null"
                     android:gravity="center" android:textSize="11.5sp" android:maxLines="1" android:textColor="@color/w_seg_txt" android:includeFontPadding="false"
-                    android:background="@drawable/w_seg_sel" android:stateListAnimator="@animator/w_aperto_leve" android:text="Máx"/>
+                    android:background="@drawable/w_seg_sel" android:text="Máx"/>
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>
