@@ -67,9 +67,18 @@ class ArWidget : AppWidgetProvider() {
 
         private fun fmt(d: Double) = String.format(java.util.Locale("pt", "BR"), "%.1f", d)
 
+        // Layout responsivo (Android 12+): 2 fileiras = compacto, 3 fileiras = grande; o launcher escolhe.
         fun desenhar(ctx: Context, a: JSONObject?, erro: Boolean = false) {
+            val grande = preencher(ctx, RemoteViews(ctx.packageName, R.layout.ar_widget), a, erro)
+            val compacto = preencher(ctx, RemoteViews(ctx.packageName, R.layout.ar_widget_2), a, erro)
+            val rv = if (android.os.Build.VERSION.SDK_INT >= 31)
+                RemoteViews(mapOf(android.util.SizeF(250f, 100f) to compacto, android.util.SizeF(250f, 250f) to grande))
+            else compacto
+            AppWidgetManager.getInstance(ctx).updateAppWidget(ComponentName(ctx, ArWidget::class.java), rv)
+        }
+
+        private fun preencher(ctx: Context, v: RemoteViews, a: JSONObject?, erro: Boolean): RemoteViews {
             val id = arAtual(ctx)
-            val v = RemoteViews(ctx.packageName, R.layout.ar_widget)
             val lig = a?.optBoolean("ligado") == true
             val alvo = a?.optDouble("alvo", Double.NaN) ?: Double.NaN
             val vent = a?.optString("vent") ?: ""
@@ -126,7 +135,7 @@ class ArWidget : AppWidgetProvider() {
             v.setOnClickPendingIntent(R.id.menos, pi(ctx, "menos", 2))
             v.setOnClickPendingIntent(R.id.mais, pi(ctx, "mais", 3))
             v.setOnClickPendingIntent(R.id.centro, pi(ctx, "ler", 4))
-            AppWidgetManager.getInstance(ctx).updateAppWidget(ComponentName(ctx, ArWidget::class.java), v)
+            return v
         }
     }
 
