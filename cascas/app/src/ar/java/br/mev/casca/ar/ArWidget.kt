@@ -26,9 +26,6 @@ class ArWidget : AppWidgetProvider() {
         private val VENTS = listOf("1", "SILENT", "LOW", "MEDIUM", "HIGH", "MAX")
         private val VCURTO = mapOf("1" to "1%", "SILENT" to "Sil.", "LOW" to "Baixa", "MEDIUM" to "Média", "HIGH" to "Alta", "MAX" to "Máx", "AUTO" to "Auto")
         private val FAV = intArrayOf(R.id.fav0, R.id.fav1, R.id.fav2)
-        private val FAV_T = intArrayOf(R.id.fav0_t, R.id.fav1_t, R.id.fav2_t)
-        private val FAV_S = intArrayOf(R.id.fav0_s, R.id.fav1_s, R.id.fav2_s)
-        private val FAV_P = intArrayOf(R.id.fav0_p, R.id.fav1_p, R.id.fav2_p)
         private val SEG = intArrayOf(R.id.v0, R.id.v1, R.id.v2, R.id.v3, R.id.v4, R.id.v5)
 
         fun atualizarTodos(ctx: Context) = ler(ctx)
@@ -73,34 +70,30 @@ class ArWidget : AppWidgetProvider() {
             val vent = a?.optString("vent") ?: ""
             v.setTextViewText(R.id.temp, if (alvo.isNaN()) "--°" else "${Math.round(alvo)}°")
             val dentro = a?.optDouble("interna", Double.NaN) ?: Double.NaN
-            val estado = when { erro -> "SEM CONTATO"; a == null -> "CARREGANDO"; lig -> "QUARTO"; else -> "DESLIGADO" }
-            v.setTextViewText(R.id.sub, if (dentro.isNaN()) estado else "$estado · ${fmt(dentro)}° DENTRO")
-            v.setTextColor(R.id.temp, if (lig || a == null) 0xFFE8EDF5.toInt() else 0xFF7C879A.toInt())
-            v.setInt(R.id.pw, "setBackgroundResource", if (lig) R.drawable.w_pw_on else R.drawable.w_pw_off)
-            v.setImageViewResource(R.id.pw_i, if (lig) R.drawable.w_ic_pw_esc else R.drawable.w_ic_pw_azul)
+            val estado = when { erro -> "Sem contato"; a == null -> "Carregando"; lig -> "Frio"; else -> "Desligado" }
+            v.setTextViewText(R.id.sub, if (dentro.isNaN()) estado else "$estado · ${fmt(dentro)}° dentro")
+            v.setTextColor(R.id.temp, if (lig || a == null) 0xFFF1F4F9.toInt() else 0xFF6E7787.toInt())
+            v.setInt(R.id.pw, "setBackgroundResource", if (lig) R.drawable.w_chave_trilho_on else R.drawable.w_chave_trilho)
+            v.setViewVisibility(R.id.bola_on, if (lig) android.view.View.VISIBLE else android.view.View.GONE)
+            v.setViewVisibility(R.id.bola_off, if (lig) android.view.View.GONE else android.view.View.VISIBLE)
+            v.setInt(R.id.ic_fundo, "setBackgroundResource", if (lig) R.drawable.w_icone_fundo else R.drawable.w_icone_fundo_off)
+            v.setImageViewResource(R.id.ic, if (lig) R.drawable.w_ic_split else R.drawable.w_ic_split_off)
 
             val favs = a?.optJSONArray("favoritos")
-            val timers = a?.optJSONObject("fav_timers")
             for (i in 0..2) {
                 val f = favs?.optJSONObject(i)
-                if (f == null) { v.setTextViewText(FAV_T[i], "—"); v.setTextViewText(FAV_S[i], "vazio") }
-                else {
-                    val fv = f.optString("vent")
-                    val tm = timers?.optJSONObject(i.toString())?.optInt("min", 0) ?: 0
-                    v.setTextViewText(FAV_T[i], "${Math.round(f.optDouble("alvo"))}°")
-                    v.setTextViewText(FAV_S[i], if (tm > 0) "${VCURTO[fv] ?: fv} · ⏱$tm" else "Frio · ${VCURTO[fv] ?: fv}")
-                }
+                val fv = f?.optString("vent") ?: ""
+                v.setTextViewText(FAV[i], if (f == null) "—" else "${Math.round(f.optDouble("alvo"))}° · ${VCURTO[fv] ?: fv}")
                 val bate = f != null && lig && Math.round(f.optDouble("alvo")) == Math.round(alvo) &&
-                        f.optString("modo") == a?.optString("modo") && f.optString("vent") == vent
-                v.setInt(FAV[i], "setBackgroundResource", if (bate) R.drawable.w_chip_on else R.drawable.w_chip)
-                v.setTextColor(FAV_S[i], if (bate) 0xFFBCDCFF.toInt() else 0xFF93A0B4.toInt())
-                v.setViewVisibility(FAV_P[i], if (bate) android.view.View.VISIBLE else android.view.View.GONE)
+                        f.optString("modo") == a?.optString("modo") && fv == vent
+                v.setInt(FAV[i], "setBackgroundResource", if (bate) R.drawable.w_seg_on else R.drawable.w_seg_off)
+                v.setTextColor(FAV[i], if (bate) 0xFFFFFFFF.toInt() else 0xFF9AA3B2.toInt())
                 v.setOnClickPendingIntent(FAV[i], pi(ctx, "fav", 10 + i) { it.putExtra("n", i) })
             }
             for ((k, val_) in VENTS.withIndex()) {
                 val sel = lig && vent == val_
                 v.setInt(SEG[k], "setBackgroundResource", if (sel) R.drawable.w_seg_on else R.drawable.w_seg_off)
-                v.setTextColor(SEG[k], if (sel) 0xFF0B1220.toInt() else 0xFF93A0B4.toInt())
+                v.setTextColor(SEG[k], if (sel) 0xFFFFFFFF.toInt() else 0xFF9AA3B2.toInt())
                 v.setOnClickPendingIntent(SEG[k], pi(ctx, "vent", 20 + k) { it.putExtra("v", val_) })
             }
             v.setOnClickPendingIntent(R.id.pw, pi(ctx, "power", 1))
