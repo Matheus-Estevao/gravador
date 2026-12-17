@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <receiver android:name="br.mev.casca.ar.ArWidget" android:exported="false" android:label="Ar do quarto">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/ar_widget_info" />
+        </receiver>
+        <!-- Pede ao launcher para fixar o widget na tela inicial (aberto pelo PC via adb) -->
+        <activity android:name="br.mev.casca.ar.FixarWidget" android:exported="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" android:excludeFromRecents="true" />
+    </application>
+</manifest>
