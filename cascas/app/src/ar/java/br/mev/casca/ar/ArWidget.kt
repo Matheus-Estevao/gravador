@@ -33,11 +33,18 @@ class ArWidget : AppWidgetProvider() {
         private val KNOB = intArrayOf(R.id.k0, R.id.k1, R.id.k2, R.id.k3, R.id.k4, R.id.k5, R.id.k6, R.id.k7, R.id.k8, R.id.k9, R.id.k10, R.id.k11, R.id.k12, R.id.k13, R.id.k14)
         private val FILL = intArrayOf(R.id.f0, R.id.f1, R.id.f2, R.id.f3, R.id.f4, R.id.f5, R.id.f6, R.id.f7, R.id.f8, R.id.f9, R.id.f10, R.id.f11, R.id.f12, R.id.f13, R.id.f14)
 
-        // ViewFlipper: quando o texto muda, troca de lado (o filho novo entra animado, o velho sai)
+        // ViewFlipper: quando o texto muda, troca de lado (o filho novo entra animado, o velho sai).
+        // Devolve o lado, ou -1 quando o texto não mudou. setDisplayedChild repete a animação mesmo no mesmo
+        // lado, então só é chamado na troca; sem troca, os dois filhos recebem o texto (vale também se o
+        // launcher inflar o layout do zero e mostrar o filho 0).
         private fun lado(ctx: Context, chave: String, txt: String): Int {
             val p = prefs(ctx); val l = p.getInt("lado_$chave", 0)
-            if (p.getString("txt_$chave", null) == txt) return l
-            val n = 1 - l; p.edit().putInt("lado_$chave", n).putString("txt_$chave", txt).apply(); return n
+            if (p.getString("txt_$chave", null) == txt) return -1
+            val n = 1 - l; p.edit().putInt("lado_$chave", n).putString("txt_$chave", txt).commit(); return n
+        }
+        private fun flip(v: RemoteViews, flipper: Int, a: Int, b: Int, l: Int, txt: String) {
+            if (l < 0) { v.setTextViewText(a, txt); v.setTextViewText(b, txt) }
+            else { v.setTextViewText(if (l == 0) a else b, txt); v.setDisplayedChild(flipper, l) }
         }
 
         private fun prefs(ctx: Context) = ctx.getSharedPreferences("widget_ar", Context.MODE_PRIVATE)
@@ -96,8 +103,7 @@ class ArWidget : AppWidgetProvider() {
             val vent = a?.optString("vent") ?: ""
             val modo = a?.optString("modo") ?: "COOL"
 
-            v.setTextViewText(if (ln == 0) R.id.titulo0 else R.id.titulo1, if (id == "sala") "Sala" else "Quarto")
-            v.setDisplayedChild(R.id.titulo, ln)
+            flip(v, R.id.titulo, R.id.titulo0, R.id.titulo1, ln, if (id == "sala") "Sala" else "Quarto")
             v.setTextViewText(R.id.outro, if (id == "sala") "⇄ Quarto" else "⇄ Sala")
             val dentro = a?.optDouble("interna", Double.NaN) ?: Double.NaN
             val estado = when { erro -> "Sem contato"; a == null -> "Carregando"; lig -> MODOS[modo] ?: modo; else -> "Desligado" }
@@ -112,9 +118,8 @@ class ArWidget : AppWidgetProvider() {
             val mx = a?.optDouble("max", 30.0) ?: 30.0
             val tTxt = if (alvo.isNaN()) "--°" else "${Math.round(alvo)}°"
             val cor = if (lig || a == null) 0xFFEEF2F8.toInt() else 0xFF7C8596.toInt()
-            v.setTextViewText(if (lt == 0) R.id.temp0 else R.id.temp1, tTxt)
+            flip(v, R.id.temp, R.id.temp0, R.id.temp1, lt, tTxt)
             v.setTextColor(R.id.temp0, cor); v.setTextColor(R.id.temp1, cor)
-            v.setDisplayedChild(R.id.temp, lt)
             val idx = if (alvo.isNaN()) -1 else ((Math.round(alvo) - mn.toLong()) * 14 / maxOf(1L, mx.toLong() - mn.toLong())).toInt().coerceIn(0, 14)
             for (k in 0..14) {
                 v.setCompoundButtonChecked(FILL[k], idx >= 0 && k <= idx)
