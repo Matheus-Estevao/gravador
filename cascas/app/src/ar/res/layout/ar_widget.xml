@@ -10,95 +10,89 @@
                 <ImageView android:id="@+id/ic" android:layout_width="22dp" android:layout_height="22dp" android:layout_gravity="center" android:src="@drawable/w_ic_split"/>
             </FrameLayout>
             <LinearLayout android:id="@+id/centro" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="9dp" android:orientation="vertical">
-                <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="bottom">
+                <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
                     <TextView android:id="@+id/titulo" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Quarto"
                         android:textSize="13.5sp" android:fontFamily="sans-serif-medium" android:textColor="#FFEEF2F8" android:includeFontPadding="false"/>
-                    <TextView android:id="@+id/outro" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:text="⇄ Sala"
-                        android:textSize="8.5sp" android:textColor="#80EEF2F8" android:includeFontPadding="false"/>
+                    <TextView android:id="@+id/outro" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:text="⇄ Sala"
+                        android:background="@drawable/w_chip_mini" android:paddingStart="7dp" android:paddingEnd="7dp" android:paddingTop="3dp" android:paddingBottom="3dp"
+                        android:textSize="9sp" android:textColor="#D9EEF2F8" android:includeFontPadding="false"/>
                 </LinearLayout>
                 <TextView android:id="@+id/sub" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp"
                     android:textSize="9.5sp" android:textColor="#9EEEF2F8" android:maxLines="1" android:includeFontPadding="false" android:text="Carregando"/>
             </LinearLayout>
             <FrameLayout android:id="@+id/pw" android:layout_width="48dp" android:layout_height="27dp" android:background="@drawable/w_chave">
                 <ImageView android:id="@+id/luz" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_margin="3dp" android:src="@drawable/w_chave_luz" android:scaleType="fitXY"/>
-                <ImageView android:id="@+id/bola_on" android:layout_width="21dp" android:layout_height="21dp" android:layout_margin="3dp" android:layout_gravity="end|center_vertical" android:src="@drawable/w_bola"/>
+                <ImageView android:id="@+id/bola_on" android:layout_width="21dp" android:layout_height="21dp" android:layout_margin="3dp" android:layout_gravity="end|center_vertical" android:src="@drawable/w_bola_on"/>
                 <ImageView android:id="@+id/bola_off" android:layout_width="21dp" android:layout_height="21dp" android:layout_margin="3dp" android:layout_gravity="start|center_vertical" android:src="@drawable/w_bola" android:visibility="gone"/>
             </FrameLayout>
         </LinearLayout>
         <!-- barra de temperatura -->
-        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="30" android:layout_marginTop="6dp" android:orientation="horizontal" android:gravity="center_vertical">
-            <TextView android:id="@+id/menos" android:layout_width="28dp" android:layout_height="28dp" android:background="@drawable/w_redondo" android:gravity="center"
-                android:text="−" android:textSize="16sp" android:fontFamily="sans-serif-light" android:textColor="#FFEEF2F8" android:includeFontPadding="false"/>
-            <LinearLayout android:layout_width="0dp" android:layout_height="18dp" android:layout_weight="1" android:layout_marginStart="8dp" android:layout_marginEnd="8dp" android:orientation="horizontal">
-                <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
-                    <ImageView android:id="@+id/b0" android:layout_width="match_parent" android:layout_height="6dp" android:layout_gravity="center_vertical" android:scaleType="fitXY" android:src="@drawable/w_barra_ini"/>
-                    <ImageView android:id="@+id/k0" android:layout_width="18dp" android:layout_height="18dp" android:layout_gravity="center" android:src="@drawable/w_barra_bola" android:visibility="gone"/>
-                </FrameLayout>
-                <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
-                    <ImageView android:id="@+id/b1" android:layout_width="match_parent" android:layout_height="6dp" android:layout_gravity="center_vertical" android:scaleType="fitXY" android:src="@drawable/w_barra_meio"/>
-                    <ImageView android:id="@+id/k1" android:layout_width="18dp" android:layout_height="18dp" android:layout_gravity="center" android:src="@drawable/w_barra_bola" android:visibility="gone"/>
-                </FrameLayout>
-                <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
-                    <ImageView android:id="@+id/b2" android:layout_width="match_parent" android:layout_height="6dp" android:layout_gravity="center_vertical" android:scaleType="fitXY" android:src="@drawable/w_barra_meio"/>
-                    <ImageView android:id="@+id/k2" android:layout_width="18dp" android:layout_height="18dp" android:layout_gravity="center" android:src="@drawable/w_barra_bola" android:visibility="gone"/>
-                </FrameLayout>
-                <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
-                    <ImageView android:id="@+id/b3" android:layout_width="match_parent" android:layout_height="6dp" android:layout_gravity="center_vertical" android:scaleType="fitXY" android:src="@drawable/w_barra_meio"/>
-                    <ImageView android:id="@+id/k3" android:layout_width="18dp" android:layout_height="18dp" android:layout_gravity="center" android:src="@drawable/w_barra_bola" android:visibility="gone"/>
-                </FrameLayout>
-                <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
-                    <ImageView android:id="@+id/b4" android:layout_width="match_parent" android:layout_height="6dp" android:layout_gravity="center_vertical" android:scaleType="fitXY" android:src="@drawable/w_barra_meio"/>
-                    <ImageView android:id="@+id/k4" android:layout_width="18dp" android:layout_height="18dp" android:layout_gravity="center" android:src="@drawable/w_barra_bola" android:visibility="gone"/>
-                </FrameLayout>
-                <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
-                    <ImageView android:id="@+id/b5" android:layout_width="match_parent" android:layout_height="6dp" android:layout_gravity="center_vertical" android:scaleType="fitXY" android:src="@drawable/w_barra_meio"/>
-                    <ImageView android:id="@+id/k5" android:layout_width="18dp" android:layout_height="18dp" android:layout_gravity="center" android:src="@drawable/w_barra_bola" android:visibility="gone"/>
-                </FrameLayout>
-                <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
-                    <ImageView android:id="@+id/b6" android:layout_width="match_parent" android:layout_height="6dp" android:layout_gravity="center_vertical" android:scaleType="fitXY" android:src="@drawable/w_barra_meio"/>
-                    <ImageView android:id="@+id/k6" android:layout_width="18dp" android:layout_height="18dp" android:layout_gravity="center" android:src="@drawable/w_barra_bola" android:visibility="gone"/>
-                </FrameLayout>
-                <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
-                    <ImageView android:id="@+id/b7" android:layout_width="match_parent" android:layout_height="6dp" android:layout_gravity="center_vertical" android:scaleType="fitXY" android:src="@drawable/w_barra_meio"/>
-                    <ImageView android:id="@+id/k7" android:layout_width="18dp" android:layout_height="18dp" android:layout_gravity="center" android:src="@drawable/w_barra_bola" android:visibility="gone"/>
-                </FrameLayout>
-                <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
-                    <ImageView android:id="@+id/b8" android:layout_width="match_parent" android:layout_height="6dp" android:layout_gravity="center_vertical" android:scaleType="fitXY" android:src="@drawable/w_barra_meio"/>
-                    <ImageView android:id="@+id/k8" android:layout_width="18dp" android:layout_height="18dp" android:layout_gravity="center" android:src="@drawable/w_barra_bola" android:visibility="gone"/>
-                </FrameLayout>
-                <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
-                    <ImageView android:id="@+id/b9" android:layout_width="match_parent" android:layout_height="6dp" android:layout_gravity="center_vertical" android:scaleType="fitXY" android:src="@drawable/w_barra_meio"/>
-                    <ImageView android:id="@+id/k9" android:layout_width="18dp" android:layout_height="18dp" android:layout_gravity="center" android:src="@drawable/w_barra_bola" android:visibility="gone"/>
-                </FrameLayout>
-                <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
-                    <ImageView android:id="@+id/b10" android:layout_width="match_parent" android:layout_height="6dp" android:layout_gravity="center_vertical" android:scaleType="fitXY" android:src="@drawable/w_barra_meio"/>
-                    <ImageView android:id="@+id/k10" android:layout_width="18dp" android:layout_height="18dp" android:layout_gravity="center" android:src="@drawable/w_barra_bola" android:visibility="gone"/>
-                </FrameLayout>
-                <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
-                    <ImageView android:id="@+id/b11" android:layout_width="match_parent" android:layout_height="6dp" android:layout_gravity="center_vertical" android:scaleType="fitXY" android:src="@drawable/w_barra_meio"/>
-                    <ImageView android:id="@+id/k11" android:layout_width="18dp" android:layout_height="18dp" android:layout_gravity="center" android:src="@drawable/w_barra_bola" android:visibility="gone"/>
-                </FrameLayout>
-                <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
-                    <ImageView android:id="@+id/b12" android:layout_width="match_parent" android:layout_height="6dp" android:layout_gravity="center_vertical" android:scaleType="fitXY" android:src="@drawable/w_barra_meio"/>
-                    <ImageView android:id="@+id/k12" android:layout_width="18dp" android:layout_height="18dp" android:layout_gravity="center" android:src="@drawable/w_barra_bola" android:visibility="gone"/>
-                </FrameLayout>
-                <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
-                    <ImageView android:id="@+id/b13" android:layout_width="match_parent" android:layout_height="6dp" android:layout_gravity="center_vertical" android:scaleType="fitXY" android:src="@drawable/w_barra_meio"/>
-                    <ImageView android:id="@+id/k13" android:layout_width="18dp" android:layout_height="18dp" android:layout_gravity="center" android:src="@drawable/w_barra_bola" android:visibility="gone"/>
-                </FrameLayout>
-                <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
-                    <ImageView android:id="@+id/b14" android:layout_width="match_parent" android:layout_height="6dp" android:layout_gravity="center_vertical" android:scaleType="fitXY" android:src="@drawable/w_barra_fim"/>
-                    <ImageView android:id="@+id/k14" android:layout_width="18dp" android:layout_height="18dp" android:layout_gravity="center" android:src="@drawable/w_barra_bola" android:visibility="gone"/>
-                </FrameLayout>
-            </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="32" android:layout_marginTop="5dp" android:orientation="horizontal" android:gravity="center_vertical">
+            <TextView android:id="@+id/menos" android:layout_width="32dp" android:layout_height="32dp" android:background="@drawable/w_redondo" android:gravity="center"
+                android:text="−" android:textSize="18sp" android:fontFamily="sans-serif-light" android:textColor="#FFEEF2F8" android:includeFontPadding="false"/>
+            <FrameLayout android:layout_width="0dp" android:layout_height="18dp" android:layout_weight="1" android:layout_marginStart="9dp" android:layout_marginEnd="9dp">
+                <ProgressBar android:id="@+id/barra" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="6dp"
+                    android:layout_gravity="center_vertical" android:max="30" android:progress="15" android:progressDrawable="@drawable/w_progresso"/>
+                <ProgressBar android:id="@+id/barra_off" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="6dp"
+                    android:layout_gravity="center_vertical" android:max="30" android:progress="15" android:progressDrawable="@drawable/w_progresso_off" android:visibility="gone"/>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal">
+                    <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+                        <ImageView android:id="@+id/k0" android:layout_width="18dp" android:layout_height="18dp" android:layout_gravity="center" android:src="@drawable/w_barra_bola" android:visibility="gone"/>
+                    </FrameLayout>
+                    <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+                        <ImageView android:id="@+id/k1" android:layout_width="18dp" android:layout_height="18dp" android:layout_gravity="center" android:src="@drawable/w_barra_bola" android:visibility="gone"/>
+                    </FrameLayout>
+                    <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+                        <ImageView android:id="@+id/k2" android:layout_width="18dp" android:layout_height="18dp" android:layout_gravity="center" android:src="@drawable/w_barra_bola" android:visibility="gone"/>
+                    </FrameLayout>
+                    <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+                        <ImageView android:id="@+id/k3" android:layout_width="18dp" android:layout_height="18dp" android:layout_gravity="center" android:src="@drawable/w_barra_bola" android:visibility="gone"/>
+                    </FrameLayout>
+                    <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+                        <ImageView android:id="@+id/k4" android:layout_width="18dp" android:layout_height="18dp" android:layout_gravity="center" android:src="@drawable/w_barra_bola" android:visibility="gone"/>
+                    </FrameLayout>
+                    <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+                        <ImageView android:id="@+id/k5" android:layout_width="18dp" android:layout_height="18dp" android:layout_gravity="center" android:src="@drawable/w_barra_bola" android:visibility="gone"/>
+                    </FrameLayout>
+                    <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+                        <ImageView android:id="@+id/k6" android:layout_width="18dp" android:layout_height="18dp" android:layout_gravity="center" android:src="@drawable/w_barra_bola" android:visibility="gone"/>
+                    </FrameLayout>
+                    <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+                        <ImageView android:id="@+id/k7" android:layout_width="18dp" android:layout_height="18dp" android:layout_gravity="center" android:src="@drawable/w_barra_bola" android:visibility="gone"/>
+                    </FrameLayout>
+                    <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+                        <ImageView android:id="@+id/k8" android:layout_width="18dp" android:layout_height="18dp" android:layout_gravity="center" android:src="@drawable/w_barra_bola" android:visibility="gone"/>
+                    </FrameLayout>
+                    <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+                        <ImageView android:id="@+id/k9" android:layout_width="18dp" android:layout_height="18dp" android:layout_gravity="center" android:src="@drawable/w_barra_bola" android:visibility="gone"/>
+                    </FrameLayout>
+                    <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+                        <ImageView android:id="@+id/k10" android:layout_width="18dp" android:layout_height="18dp" android:layout_gravity="center" android:src="@drawable/w_barra_bola" android:visibility="gone"/>
+                    </FrameLayout>
+                    <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+                        <ImageView android:id="@+id/k11" android:layout_width="18dp" android:layout_height="18dp" android:layout_gravity="center" android:src="@drawable/w_barra_bola" android:visibility="gone"/>
+                    </FrameLayout>
+                    <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+                        <ImageView android:id="@+id/k12" android:layout_width="18dp" android:layout_height="18dp" android:layout_gravity="center" android:src="@drawable/w_barra_bola" android:visibility="gone"/>
+                    </FrameLayout>
+                    <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+                        <ImageView android:id="@+id/k13" android:layout_width="18dp" android:layout_height="18dp" android:layout_gravity="center" android:src="@drawable/w_barra_bola" android:visibility="gone"/>
+                    </FrameLayout>
+                    <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+                        <ImageView android:id="@+id/k14" android:layout_width="18dp" android:layout_height="18dp" android:layout_gravity="center" android:src="@drawable/w_barra_bola" android:visibility="gone"/>
+                    </FrameLayout>
+                </LinearLayout>
+            </FrameLayout>
             <TextView android:id="@+id/temp" android:layout_width="34dp" android:layout_height="wrap_content" android:gravity="end" android:layout_marginEnd="8dp"
                 android:textSize="14sp" android:fontFamily="sans-serif-medium" android:textColor="#FFEEF2F8" android:includeFontPadding="false" android:text="--°"/>
-            <TextView android:id="@+id/mais" android:layout_width="28dp" android:layout_height="28dp" android:background="@drawable/w_redondo" android:gravity="center"
-                android:text="+" android:textSize="16sp" android:fontFamily="sans-serif-light" android:textColor="#FF6CCBFF" android:includeFontPadding="false"/>
+            <TextView android:id="@+id/mais" android:layout_width="32dp" android:layout_height="32dp" android:background="@drawable/w_redondo" android:gravity="center"
+                android:text="+" android:textSize="18sp" android:fontFamily="sans-serif-light" android:textColor="#FF6CCBFF" android:includeFontPadding="false"/>
         </LinearLayout>
         <!-- favoritos -->
-        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="26" android:layout_marginTop="6dp"
-            android:orientation="horizontal" android:background="@drawable/w_trilho" android:padding="2.5dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="26" android:layout_marginTop="6dp" android:orientation="horizontal" android:gravity="center_vertical">
+            <ImageView android:layout_width="16dp" android:layout_height="16dp" android:layout_marginEnd="6dp" android:src="@drawable/w_ic_estrela"/>
+            <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="horizontal"
+                android:background="@drawable/w_trilho" android:padding="2.5dp">
                 <TextView android:id="@+id/fav0" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
                     android:gravity="center" android:textSize="10sp" android:maxLines="1" android:textColor="#B3EEF2F8"
                     android:background="@drawable/w_seg_off" android:text="--°"/>
@@ -108,6 +102,7 @@
                 <TextView android:id="@+id/fav2" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
                     android:gravity="center" android:textSize="10sp" android:maxLines="1" android:textColor="#B3EEF2F8"
                     android:background="@drawable/w_seg_off" android:text="--°"/>
+        </LinearLayout>
         </LinearLayout>
         <!-- ventilador -->
         <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="24" android:layout_marginTop="6dp" android:orientation="horizontal" android:gravity="center_vertical">
