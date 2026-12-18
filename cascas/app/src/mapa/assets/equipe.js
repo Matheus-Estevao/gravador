@@ -1,7 +1,7 @@
 // EQUIPE DO BRIAN — GERADO por C:\Backend\equipe\equipe.py gerar-app. NÃO EDITAR AQUI:
 // a fonte é C:\Backend\equipe (pessoas\<id>.json). opinioes = histórico do Matheus com cada um.
 window.EQUIPE = {
- atualizado: "17/12/2026",
+ atualizado: "18/12/2026",
  departamentos: [
  {id:"direcao", nome:"Direção", resumo:"olham o negócio de cima", pessoas:[
   {id:"augusto", nome:"Augusto Lins", cargo:"Estrategista de negócio", traco:"Pensa em 3 anos, fala em 3 frases",
