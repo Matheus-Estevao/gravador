@@ -3,6 +3,7 @@
 <title>Equipe do Brian</title>
 <style>
 @font-face{font-family:Manrope;src:url(Manrope.ttf) format('truetype');font-weight:200 800}
+.ouvir{display:inline-flex;align-items:center;gap:6px;margin:6px 0 2px;padding:5px 11px 5px 8px;border-radius:99px;border:1px solid rgba(216,255,60,.45);background:rgba(216,255,60,.1);color:var(--lima);font:600 12px Manrope,sans-serif}.ouvir:active{background:var(--lima);color:#000}.ouvir svg{width:15px;height:15px}
 :root{--lima:#D8FF3C;--txt:#F4F4F0;--sub:rgba(244,244,240,.6);--vidro:rgba(255,255,255,.075);--vidro-b:rgba(255,255,255,.12)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:#050605;color:var(--txt);font-family:Manrope,system-ui,sans-serif;overflow:hidden}
@@ -163,7 +164,8 @@ function pessoa(id){const p=todos.find(x=>x.id==id);if(!p)return ir('#');
 const T=window.TERMOS||{};
 const termosDe=p=>(T[p.id]||[]);
 const tira=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-function termoHtml(t,p){return `<div class="termo"><div class="en">${esc(t[0])}</div><div class="pt">${esc(t[1])}</div><div class="oq">${esc(t[2])}</div>${p?`<button class="quem" onclick="ir('#p/${p.id}')">${av(p,22)}${esc(p.nome)} · ${esc(p.cargo)}</button>`:''}</div>`}
+function falar(s){try{window.Voz.falar(String(s).replace(/[\/()]/g,", "))}catch(e){}}
+function termoHtml(t,p){return `<div class="termo"><div class="en">${esc(t[0])}</div>${window.Voz?`<button class="ouvir" onclick="event.stopPropagation();falar(this.dataset.t)" data-t="${esc(t[0])}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>ouvir</button>`:''}<div class="pt">${esc(t[1])}</div><div class="oq">${esc(t[2])}</div>${p?`<button class="quem" onclick="ir('#p/${p.id}')">${av(p,22)}${esc(p.nome)} · ${esc(p.cargo)}</button>`:''}</div>`}
 function termos(){
  const s=$('#t-termos');
  if(!s.dataset.pronto){s.dataset.pronto=1;s.innerHTML=`<div class="topo"><span class="rc logo">${ic('book',22)}</span><span></span></div>
