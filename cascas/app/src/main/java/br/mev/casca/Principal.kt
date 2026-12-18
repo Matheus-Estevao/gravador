@@ -7,6 +7,8 @@ import android.graphics.Rect
 import android.webkit.JavascriptInterface
 import android.os.Build
 import android.os.Bundle
+import android.speech.tts.TextToSpeech
+import java.util.Locale
 import android.util.Rational
 import android.view.WindowInsets
 import android.widget.FrameLayout
@@ -53,9 +55,29 @@ class Principal : Activity() {
         setContentView(moldura)
         moldura.requestApplyInsets()
         if (temPip) web.addJavascriptInterface(Ponte(), "Casca")
+        // Pagina dentro do APK (ex.: Equipe Brian) pode falar em voz alta: window.Voz.falar('texto em ingles').
+        if (getString(R.string.url).startsWith("file:")) web.addJavascriptInterface(Voz(), "Voz")
         if (estado != null) web.restoreState(estado) else web.loadUrl(getString(R.string.url))
         if (temPip) setPictureInPictureParams(paramsPip())
     }
+
+    // Voz do Google (Speech Services) em inglês americano, sem internet quando o pacote de voz está baixado.
+    private var tts: TextToSpeech? = null
+    private var ttsPronto = false
+    private fun dizer(texto: String) { tts?.speak(texto, TextToSpeech.QUEUE_FLUSH, null, "casca") }
+    inner class Voz {
+        @JavascriptInterface fun falar(texto: String) {
+            runOnUiThread {
+                if (tts == null) {
+                    tts = TextToSpeech(this@Principal, { st ->
+                        ttsPronto = st == TextToSpeech.SUCCESS
+                        if (ttsPronto) { tts?.language = Locale.US; tts?.setSpeechRate(0.9f); dizer(texto) }
+                    }, "com.google.android.tts")
+                } else if (ttsPronto) dizer(texto)
+            }
+        }
+    }
+    override fun onDestroy() { tts?.shutdown(); super.onDestroy() }
 
     // A página informa onde está o vídeo (px CSS); a animação da janelinha recorta só essa área.
     @Volatile private var areaVideo: Rect? = null
