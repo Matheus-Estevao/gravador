@@ -157,7 +157,7 @@ function inicio(filtro){
 }
 function linhaPessoa(p,extra){return `<button class="linha vidro" onclick="ir('#p/${p.id}')">${av(p,46)}<div style="min-width:0"><div class="nm">${esc(p.nome)}</div><div class="cg">${esc(p.cargo)}${extra?' · '+esc(p.depto.nome):''}</div></div>
  <span class="fim">${p.opinioes.length?`<span class="tag ok">${p.opinioes.length} ${p.opinioes.length==1?'opinião':'opiniões'}</span>`:`<span class="rc vidro" style="width:36px;height:36px">${ic('arrow',16)}</span>`}</span></button>`}
-function buscar(q){
+function buscar(q){usoBusca('busca',q);
  const t=q.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
  const pilha=$('#pilha'),res=$('#res');
  if(!t){pilha.style.display='';res.innerHTML='';return}
@@ -196,14 +196,14 @@ const termosDe=p=>(T[p.id]||[]);
 const temF=t=>Array.isArray(t[3])&&t[3].length>0;
 const contaT=l=>l.reduce((a,t)=>a+1+(temF(t)?contaT(t[3]):0),0);
 function achata(l,pai,out){l.forEach(t=>{out.push([t,pai]);if(temF(t))achata(t[3],t,out)});return out}
-function naPalavra(i){const e=document.querySelectorAll('#dic .termo')[i];if(!e)return;
+function naPalavra(i,pid){const e=document.querySelectorAll('#dic .termo')[i];if(!e)return;try{uso('palavra',{p:pid,termo:e.querySelector('.en').textContent})}catch(x){}
  for(let x=e.parentElement;x&&x.id!=='dic';x=x.parentElement)if(x.classList.contains('termo')&&!x.classList.contains('aberto')){x.classList.add('aberto');const b=x.querySelector(':scope>.abrir span');if(b)b.textContent='fechar'}
  e.classList.add('alvo');const tela=$('#t-pessoa');const vai=()=>{const r=e.getBoundingClientRect();tela.scrollTop+=r.top-Math.max(70,(innerHeight-r.height)/3)};vai();setTimeout(vai,260)}
-function abreT(b){const d=b.parentElement;d.classList.toggle('aberto');b.querySelector('span').textContent=d.classList.contains('aberto')?'fechar':'abrir'}
+function abreT(b){const d=b.parentElement;d.classList.toggle('aberto');if(d.classList.contains('aberto'))uso('conjunto',{termo:d.querySelector('.en').textContent,p:(location.hash.match(/^#p\/([^\/]+)/)||[])[1]});b.querySelector('span').textContent=d.classList.contains('aberto')?'fechar':'abrir'}
 const tira=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 function vozGoogle(s){try{window.Voz.falar(String(s).replace(/[\/()]/g,", "))}catch(e){}}
 function slugVoz(s){return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")}
-const VOZ_URL="https://servidor.tail3d095b.ts.net:8472/voz?t=";let _au=null,_auT=0;function falar(s,b){let fim=false;const solta=()=>{clearTimeout(_auT);if(b)b.classList.remove("pedindo")};const cai=()=>{if(fim||(a&&_au!==a))return;fim=true;solta();try{a.pause()}catch(e){}vozGoogle(s)};let a;try{if(_au){_au.onerror=null;_au.pause()}clearTimeout(_auT);document.querySelectorAll(".ouvir.pedindo").forEach(x=>x.classList.remove("pedindo"));if(b)b.classList.add("pedindo");a=_au=new Audio(VOZ_URL+encodeURIComponent(s));a.onerror=cai;a.onplaying=()=>{fim=true;solta()};_auT=setTimeout(cai,9000);const p=a.play();if(p)p.catch(cai)}catch(e){cai()}}
+const VOZ_URL="https://servidor.tail3d095b.ts.net:8472/voz?t=";let _au=null,_auT=0;function falar(s,b){uso('ouvir',{termo:s,p:(location.hash.match(/^#p\/([^\/]+)/)||[])[1]});let fim=false;const solta=()=>{clearTimeout(_auT);if(b)b.classList.remove("pedindo")};const cai=()=>{if(fim||(a&&_au!==a))return;fim=true;solta();try{a.pause()}catch(e){}vozGoogle(s)};let a;try{if(_au){_au.onerror=null;_au.pause()}clearTimeout(_auT);document.querySelectorAll(".ouvir.pedindo").forEach(x=>x.classList.remove("pedindo"));if(b)b.classList.add("pedindo");a=_au=new Audio(VOZ_URL+encodeURIComponent(s));a.onerror=cai;a.onplaying=()=>{fim=true;solta()};_auT=setTimeout(cai,9000);const p=a.play();if(p)p.catch(cai)}catch(e){cai()}}
 function termoHtml(t,p,pai,i){return `<div class="termo">${pai?`<div class="dentro">dentro de ${esc(pai[0])}</div>`:''}<div class="lin"><div class="en">${esc(t[0])}</div>${1?`<button class="ouvir" onclick="event.stopPropagation();falar(this.dataset.t,this)" data-t="${esc(t[0])}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>ouvir</button>`:''}</div><div class="pt">${esc(t[1])}</div><div class="oq">${esc(t[2])}</div>${temF(t)?`<button class="abrir" onclick="event.stopPropagation();abreT(this)"><span>abrir</span> · ${contaT(t[3])} dentro</button><div class="filhos">${t[3].map(x=>termoHtml(x)).join('')}</div>`:''}${p?`<button class="quem" onclick="ir('#p/${p.id}${i!=null?'/'+i:''}')">${av(p,22)}${esc(p.nome)} · ${esc(p.cargo)}</button>`:''}</div>`}
 function termos(){
  const s=$('#t-termos');
@@ -212,7 +212,7 @@ function termos(){
   <label class="busca vidro">${ic('search',18)}<input id="qt" type="search" placeholder="Buscar palavra (inglês ou português)" autocomplete="off" oninput="listaTermos(this.value)"></label><div id="rt"></div>`;}
  listaTermos($('#qt').value);
 }
-function listaTermos(q){
+function listaTermos(q){usoBusca('busca-termos',q);
  const t=tira(q.trim());let html='';
  if(!t){E.departamentos.forEach(d=>{html+=`<div class="grupo">${esc(d.nome)}<span>${d.pessoas.reduce((a,p)=>a+contaT(termosDe(p)),0)} termos</span></div>${d.pessoas.map(p=>`<div class="lista-termos vidro"><button class="quem" style="margin:12px 0 4px" onclick="ir('#p/${p.id}')">${av(p,22)}${esc(p.nome)} · ${esc(p.cargo)}</button>${termosDe(p).map(x=>termoHtml(x)).join('')}</div>`).join('')}`})}
  else{const ach=[];todos.forEach(p=>achata(termosDe(p),null,[]).forEach(([x,pai],i)=>{if(tira(x.slice(0,3).join(' ')).includes(t))ach.push(termoHtml(x,p,pai,i))}));
@@ -226,18 +226,24 @@ function mapa(){
   <p>Quando os marcos forem decididos, eles aparecem aqui, em ordem, com o que já foi feito e o que falta.</p></div>`;
 }
 // rotas: # início · #d/id departamento · #p/id pessoa · #mapa
+// registro de uso: manda pro PC, em silencio, o que foi aberto/buscado/ouvido. Fora da rede de casa, guarda e manda depois.
+const USO_URL="https://servidor.tail3d095b.ts.net:8472/uso";let _usoT=0,_usoIndo=false;
+function uso(e,o){try{const f=JSON.parse(localStorage.getItem("uso")||"[]");f.push(Object.assign({e:e,t:Date.now()},o||{}));while(f.length>400)f.shift();localStorage.setItem("uso",JSON.stringify(f));clearTimeout(_usoT);_usoT=setTimeout(usoManda,2500)}catch(x){}}
+function usoManda(){try{if(_usoIndo)return;const f=JSON.parse(localStorage.getItem("uso")||"[]");if(!f.length)return;const lote=f.slice(0,150);_usoIndo=true;
+ fetch(USO_URL,{method:"POST",body:JSON.stringify(lote),headers:{"Content-Type":"text/plain"},keepalive:true}).then(r=>{_usoIndo=false;if(r.ok){const g=JSON.parse(localStorage.getItem("uso")||"[]");localStorage.setItem("uso",JSON.stringify(g.slice(lote.length)));if(g.length>lote.length)_usoT=setTimeout(usoManda,1500)}}).catch(()=>{_usoIndo=false})}catch(x){_usoIndo=false}}
+let _bq={};function usoBusca(e,q){clearTimeout(_bq[e]);const t=String(q||"").trim();if(t.length>=2)_bq[e]=setTimeout(()=>uso(e,{q:t}),1800)}
 function ir(h){if(location.hash===h||(h==='#'&&!location.hash))rota();else location.hash=h}
 function voltar(){history.length>1?history.back():ir('#')}
 function rota(){
  const h=location.hash.slice(1),[t,id,k]=h.split('/');let tela='t-inicio';
- if(t==='d'){depto(id);tela='t-depto'} else if(t==='p'){pessoa(id,k);tela='t-pessoa'} else if(t==='mapa'){mapa();tela='t-mapa'} else if(t==='termos'){termos();tela='t-termos'}
+ if(t==='d'){depto(id);tela='t-depto';uso('depto',{d:id})} else if(t==='p'){pessoa(id,k);tela='t-pessoa';uso('ficha',{p:id,de:(k!=null&&k!=='')?'palavra':''})} else if(t==='mapa'){mapa();tela='t-mapa';uso('aba',{d:'mapa'})} else if(t==='termos'){termos();tela='t-termos';uso('aba',{d:'termos'})}
  document.querySelectorAll('.tela').forEach(s=>s.classList.toggle('on',s.id===tela));
  const el=document.getElementById(tela); if(tela!=='t-inicio'&&tela!=='t-termos')el.scrollTop=0;
- if(t==='p'&&k!=null&&k!=='')naPalavra(+k);
+ if(t==='p'&&k!=null&&k!=='')naPalavra(+k,id);
  $('#n-mapa').classList.toggle('on',tela==='t-mapa');$('#n-termos').classList.toggle('on',tela==='t-termos');$('#n-equipe').classList.toggle('on',tela!=='t-mapa'&&tela!=='t-termos');
 }
 $('#n-mapa').innerHTML=ic('map',24);$('#n-busca').innerHTML=ic('search',22);$('#n-termos').innerHTML=ic('book',23);$('#n-termos').onclick=()=>ir('#termos');$('#n-equipe').innerHTML=ic('team',22)+' Equipe';
 $('#n-mapa').onclick=()=>ir('#mapa');$('#n-equipe').onclick=()=>ir('#');
 $('#n-busca').onclick=()=>{ir('#');setTimeout(()=>{$('#t-inicio').scrollTop=0;$('#q').focus()},60)};
-inicio();window.addEventListener('hashchange',rota);rota();
+inicio();window.addEventListener('hashchange',rota);uso('abrir');rota();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){uso('abrir');usoManda()}});
 </script></body></html>
