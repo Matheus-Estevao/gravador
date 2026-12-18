@@ -90,6 +90,9 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:110px;backg
 .lista-termos{border-radius:26px;padding:4px 16px;margin-top:8px}
 .rodape{font:500 11.5px Manrope;color:rgba(244,244,240,.4);text-align:center;margin-top:22px}
 .ouvir.pedindo{opacity:.45}
+.termo.alvo{background:rgba(216,255,60,.13);box-shadow:0 0 0 1.5px var(--lima);border-radius:16px;padding:10px 12px;margin:6px -6px;border-top-color:transparent}
+.palavra{border-radius:22px;padding:11px 10px 11px 16px}.palavra .ptb{font:700 12.5px/1.3 Manrope;color:var(--lima);margin-top:1px}
+.palavra .quemfala{display:flex;align-items:center;gap:6px;margin-top:6px}.palavra .quemfala span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style></head><body>
 <div id="fundo"></div>
 <section class="tela" id="t-inicio"></section>
@@ -130,7 +133,7 @@ function inicio(filtro){
   <div class="topo"><span class="rc logo">${ic('bolt',22)}</span><span class="rc eu" title="Você decide">M</span></div>
   <h1>Equipe do <b>Brian</b></h1>
   <div class="hier"><span class="tag l" style="padding:5px 11px">Você decide</span>›<span class="tag v" style="padding:5px 11px">Coordenador</span>›<span>${E.departamentos.length} departamentos</span></div>
-  <label class="busca vidro">${ic('search',18)}<input id="q" type="search" placeholder="Buscar por nome ou cargo" autocomplete="off" oninput="buscar(this.value)"></label>
+  <label class="busca vidro">${ic('search',18)}<input id="q" type="search" placeholder="Buscar pessoa, cargo ou palavra" autocomplete="off" oninput="buscar(this.value)"></label>
   <div class="chips"><button class="chip on" onclick="ir('#')">Todos ${total}</button>${E.departamentos.map(d=>`<button class="chip" onclick="ir('#d/${d.id}')">${esc(d.nome)}</button>`).join('')}</div>
   <div id="res"></div><div class="pilha" id="pilha">${lista}</div>
   <div class="rodape">Atualizado em ${esc(E.atualizado)}</div>`;
@@ -144,7 +147,13 @@ function buscar(q){
  const n=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
  const achou=todos.filter(p=>n(p.nome+' '+p.cargo+' '+p.depto.nome+' '+p.traco).includes(t));
  pilha.style.display='none';
- res.innerHTML=achou.length?`<div style="margin-top:12px">${achou.map(p=>linhaPessoa(p,1)).join('')}</div>`:`<div class="nada">Ninguém com “${esc(q)}”.</div>`;
+ const pal=[];let mais=0;
+ if(t.length>=2)todos.forEach(p=>achata(termosDe(p),null,[]).forEach(([x,pai],i)=>{const en=n(x[0]),pt=n(x[1]);const f=en.includes(t)||pt.includes(t)?(en==t||pt==t?0:(en.startsWith(t)||pt.startsWith(t)?1:2)):(n(x[2]).includes(t)?3:-1);if(f>=0)pal.push([f,p,x,pai,i])}));
+ pal.sort((a,b)=>a[0]-b[0]);if(pal.length>60){mais=pal.length-60;pal.length=60}
+ let h='';
+ if(achou.length)h+=`<div style="margin-top:12px">${achou.map(p=>linhaPessoa(p,1)).join('')}</div>`;
+ if(pal.length)h+=`<div class="sub" style="margin-top:16px">${pal.length+mais} ${pal.length+mais==1?'palavra':'palavras'} no dicionário</div>${pal.map(([f,p,x,pai,i])=>`<button class="linha vidro palavra" onclick="ir('#p/${p.id}/${i}')"><div style="min-width:0;flex:1"><div class="nm">${esc(x[0])}</div><div class="ptb">${esc(x[1])}</div><div class="cg quemfala">${av(p,22)}<span>${esc(p.nome)} · ${esc(p.cargo)}</span></div></div><span class="fim"><span class="rc vidro" style="width:36px;height:36px">${ic('arrow',16)}</span></span></button>`).join('')}${mais?`<div class="nada" style="margin-top:14px">e mais ${mais}. Escreva mais letras pra afinar.</div>`:''}`;
+ res.innerHTML=h||`<div class="nada">Nada com “${esc(q)}”.</div>`;
 }
 function depto(id){const d=E.departamentos.find(x=>x.id==id);if(!d)return ir('#');
  $('#t-depto').innerHTML=`
@@ -152,7 +161,7 @@ function depto(id){const d=E.departamentos.find(x=>x.id==id);if(!d)return ir('#'
   <div class="heroi"><div><div class="n">${d.pessoas.length}</div><div class="r">${esc(d.resumo)}</div></div><div class="avs" style="--borda:#D8FF3C">${d.pessoas.slice(0,3).map(p=>av(p,40)).join('')}</div></div>
   <div style="margin-top:4px">${d.pessoas.map(p=>linhaPessoa(p)).join('')}</div>`;
 }
-function pessoa(id){const p=todos.find(x=>x.id==id);if(!p)return ir('#');
+function pessoa(id,alvo){const p=todos.find(x=>x.id==id);if(!p)return ir('#');
  const col=p.depto.pessoas.filter(x=>x!==p);
  $('#t-pessoa').innerHTML=`
   <div class="topo"><button class="rc vidro" onclick="voltar()" aria-label="Voltar">${ic('back',22)}</button><span></span></div>
@@ -162,7 +171,7 @@ function pessoa(id){const p=todos.find(x=>x.id==id);if(!p)return ir('#');
    <div class="tr">“${esc(p.traco)}”</div></div>
   <div class="painel vidro"><div class="sec">Pra que serve no Brian</div><div class="txt">${esc(p.serve)}</div></div>
   <div class="painel vidro" style="padding-bottom:12px"><div class="sec">O que já opinou</div>${p.opinioes.length?p.opinioes.map(o=>`<div class="op"><span class="dt">${esc(o[0])}</span><div><b>${esc(o[1])}</b><br>${esc(o[2])}</div></div>`).join(''):'<div class="vazio">Ainda não opinou em nada.</div>'}</div>
-  ${contaT(termosDe(p))?`<div class="painel vidro" style="padding-bottom:8px"><div class="sec">Dicionário · ${contaT(termosDe(p))} termos</div>${termosDe(p).map(t=>termoHtml(t)).join('')}</div>`:''}
+  ${contaT(termosDe(p))?`<div class="painel vidro" id="dic" style="padding-bottom:8px"><div class="sec">Dicionário · ${contaT(termosDe(p))} termos</div>${termosDe(p).map(t=>termoHtml(t)).join('')}</div>`:''}
   ${col.length?`<div class="painel vidro" style="padding-bottom:13px"><div class="sec">Trabalha junto com</div><div class="colegas">${col.map(c=>`<button class="colega" onclick="ir('#p/${c.id}')">${av(c,30)}${esc(c.nome.split(' ').slice(0,c.nome.startsWith('Dr')?2:1).join(' '))}</button>`).join('')}</div></div>`:''}`;
 }
 const T=window.TERMOS||{};
@@ -170,12 +179,15 @@ const termosDe=p=>(T[p.id]||[]);
 const temF=t=>Array.isArray(t[3])&&t[3].length>0;
 const contaT=l=>l.reduce((a,t)=>a+1+(temF(t)?contaT(t[3]):0),0);
 function achata(l,pai,out){l.forEach(t=>{out.push([t,pai]);if(temF(t))achata(t[3],t,out)});return out}
+function naPalavra(i){const e=document.querySelectorAll('#dic .termo')[i];if(!e)return;
+ for(let x=e.parentElement;x&&x.id!=='dic';x=x.parentElement)if(x.classList.contains('termo')&&!x.classList.contains('aberto')){x.classList.add('aberto');const b=x.querySelector(':scope>.abrir span');if(b)b.textContent='fechar'}
+ e.classList.add('alvo');const tela=$('#t-pessoa');const vai=()=>{const r=e.getBoundingClientRect();tela.scrollTop+=r.top-Math.max(70,(innerHeight-r.height)/3)};vai();setTimeout(vai,260)}
 function abreT(b){const d=b.parentElement;d.classList.toggle('aberto');b.querySelector('span').textContent=d.classList.contains('aberto')?'fechar':'abrir'}
 const tira=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 function vozGoogle(s){try{window.Voz.falar(String(s).replace(/[\/()]/g,", "))}catch(e){}}
 function slugVoz(s){return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")}
 const VOZ_URL="https://servidor.tail3d095b.ts.net:8472/voz?t=";let _au=null,_auT=0;function falar(s,b){let fim=false;const solta=()=>{clearTimeout(_auT);if(b)b.classList.remove("pedindo")};const cai=()=>{if(fim||(a&&_au!==a))return;fim=true;solta();try{a.pause()}catch(e){}vozGoogle(s)};let a;try{if(_au){_au.onerror=null;_au.pause()}clearTimeout(_auT);document.querySelectorAll(".ouvir.pedindo").forEach(x=>x.classList.remove("pedindo"));if(b)b.classList.add("pedindo");a=_au=new Audio(VOZ_URL+encodeURIComponent(s));a.onerror=cai;a.onplaying=()=>{fim=true;solta()};_auT=setTimeout(cai,9000);const p=a.play();if(p)p.catch(cai)}catch(e){cai()}}
-function termoHtml(t,p,pai){return `<div class="termo">${pai?`<div class="dentro">dentro de ${esc(pai[0])}</div>`:''}<div class="en">${esc(t[0])}</div>${1?`<button class="ouvir" onclick="event.stopPropagation();falar(this.dataset.t,this)" data-t="${esc(t[0])}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>ouvir</button>`:''}<div class="pt">${esc(t[1])}</div><div class="oq">${esc(t[2])}</div>${temF(t)?`<button class="abrir" onclick="event.stopPropagation();abreT(this)"><span>abrir</span> · ${contaT(t[3])} dentro</button><div class="filhos">${t[3].map(x=>termoHtml(x)).join('')}</div>`:''}${p?`<button class="quem" onclick="ir('#p/${p.id}')">${av(p,22)}${esc(p.nome)} · ${esc(p.cargo)}</button>`:''}</div>`}
+function termoHtml(t,p,pai,i){return `<div class="termo">${pai?`<div class="dentro">dentro de ${esc(pai[0])}</div>`:''}<div class="en">${esc(t[0])}</div>${1?`<button class="ouvir" onclick="event.stopPropagation();falar(this.dataset.t,this)" data-t="${esc(t[0])}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>ouvir</button>`:''}<div class="pt">${esc(t[1])}</div><div class="oq">${esc(t[2])}</div>${temF(t)?`<button class="abrir" onclick="event.stopPropagation();abreT(this)"><span>abrir</span> · ${contaT(t[3])} dentro</button><div class="filhos">${t[3].map(x=>termoHtml(x)).join('')}</div>`:''}${p?`<button class="quem" onclick="ir('#p/${p.id}${i!=null?'/'+i:''}')">${av(p,22)}${esc(p.nome)} · ${esc(p.cargo)}</button>`:''}</div>`}
 function termos(){
  const s=$('#t-termos');
  if(!s.dataset.pronto){s.dataset.pronto=1;s.innerHTML=`<div class="topo"><span class="rc logo">${ic('book',22)}</span><span></span></div>
@@ -186,7 +198,7 @@ function termos(){
 function listaTermos(q){
  const t=tira(q.trim());let html='';
  if(!t){E.departamentos.forEach(d=>{html+=`<div class="grupo">${esc(d.nome)}<span>${d.pessoas.reduce((a,p)=>a+contaT(termosDe(p)),0)} termos</span></div>${d.pessoas.map(p=>`<div class="lista-termos vidro"><button class="quem" style="margin:12px 0 4px" onclick="ir('#p/${p.id}')">${av(p,22)}${esc(p.nome)} · ${esc(p.cargo)}</button>${termosDe(p).map(x=>termoHtml(x)).join('')}</div>`).join('')}`})}
- else{const ach=[];todos.forEach(p=>achata(termosDe(p),null,[]).forEach(([x,pai])=>{if(tira(x.slice(0,3).join(' ')).includes(t))ach.push(termoHtml(x,p,pai))}));
+ else{const ach=[];todos.forEach(p=>achata(termosDe(p),null,[]).forEach(([x,pai],i)=>{if(tira(x.slice(0,3).join(' ')).includes(t))ach.push(termoHtml(x,p,pai,i))}));
   html=ach.length?`<div class="sub" style="margin-top:12px">${ach.length} ${ach.length==1?'termo':'termos'}</div><div class="lista-termos vidro">${ach.join('')}</div>`:`<div class="nada">Nenhum termo com “${esc(q)}”.</div>`}
  $('#rt').innerHTML=html;
 }
@@ -200,10 +212,11 @@ function mapa(){
 function ir(h){if(location.hash===h||(h==='#'&&!location.hash))rota();else location.hash=h}
 function voltar(){history.length>1?history.back():ir('#')}
 function rota(){
- const h=location.hash.slice(1),[t,id]=h.split('/');let tela='t-inicio';
- if(t==='d'){depto(id);tela='t-depto'} else if(t==='p'){pessoa(id);tela='t-pessoa'} else if(t==='mapa'){mapa();tela='t-mapa'} else if(t==='termos'){termos();tela='t-termos'}
+ const h=location.hash.slice(1),[t,id,k]=h.split('/');let tela='t-inicio';
+ if(t==='d'){depto(id);tela='t-depto'} else if(t==='p'){pessoa(id,k);tela='t-pessoa'} else if(t==='mapa'){mapa();tela='t-mapa'} else if(t==='termos'){termos();tela='t-termos'}
  document.querySelectorAll('.tela').forEach(s=>s.classList.toggle('on',s.id===tela));
  const el=document.getElementById(tela); if(tela!=='t-inicio'&&tela!=='t-termos')el.scrollTop=0;
+ if(t==='p'&&k!=null&&k!=='')naPalavra(+k);
  $('#n-mapa').classList.toggle('on',tela==='t-mapa');$('#n-termos').classList.toggle('on',tela==='t-termos');$('#n-equipe').classList.toggle('on',tela!=='t-mapa'&&tela!=='t-termos');
 }
 $('#n-mapa').innerHTML=ic('map',24);$('#n-busca').innerHTML=ic('search',22);$('#n-termos').innerHTML=ic('book',23);$('#n-termos').onclick=()=>ir('#termos');$('#n-equipe').innerHTML=ic('team',22)+' Equipe';
